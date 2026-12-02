@@ -14,8 +14,8 @@ A feature starts when the ones before it are closed.
 | --- | ------------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
 | 001 | [service](001-service/)                     | done    | Hono app, `/health`, `/openapi.json`, CORS, Docker, compose with the web, CI          |
 | 002 | [published-dataset](002-published-dataset/) | done    | Read `current.json`, the schemas' copy, the pile's files by version, index and status |
-| 003 | [reference-data](003-reference-data/)       | outline | The published catalogues and the sources with their licences                          |
+| 003 | [catalogues](003-catalogues/)               | draft   | The published catalogues, by version, with their sources' licences                    |
 | 004 | [offer-detail](004-offer-detail/)           | outline | One offer by its id, in the current version                                           |
 | 005 | [company-directory](005-company-directory/) | outline | The employers' directory and each company's card                                      |
 
-Why this order: `002` is all the web's search screen needs to download and match offers; `003` gives the web the catalogues its plate names by position and the sources it must credit; `004` and `005` serve pages that come later in the web (`006-results`, `010-company-directory`).
+Why this order: `002` is all the web's search screen needs to download and match offers; `003` gives the web the catalogues its plate names by position (the sources it must credit are in the index `002` serves); `004` and `005` serve pages that come later in the web (`006-results`, `010-company-directory`).

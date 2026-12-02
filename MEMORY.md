@@ -5,7 +5,7 @@ Working memory of indudex-api. Rules for keeping it: see "Memory" in `AGENTS.md`
 ## Current state
 
 - Repo created on 2026-12-02 from the Hono starter moved out of indudex-scrapper (`001-service`, done): `/health`, `/openapi.json`, CORS, Dockerfile, `docker-compose.yml` with the web, CI. Same tooling as the scrapper.
-- `002-published-dataset` done (2026-12-02): `/pile`, `/pile/status`, `/pile/{version}/…`, compressed, logged by route pattern, Docker with the dataset read-only; measured on indudex.com's own files (a 4.26 MB shard gzipped in about 60 ms). The CI job `schemas` is red until indudex-scrapper's PR #5 (word index schemas) is merged. To measure again on the server after the processor's first build. Next: `003-reference-data` (catalogues, sources), which indudex-web's plate needs; indudex-web can already run `pnpm api:types`.
+- `002-published-dataset` done (2026-12-02): `/pile`, `/pile/status`, `/pile/{version}/…`, compressed, logged by route pattern, Docker with the dataset read-only; measured on indudex.com's own files (a 4.26 MB shard gzipped in about 60 ms). The CI job `schemas` is red until indudex-scrapper's PR #5 (word index schemas) is merged. To measure again on the server after the processor's first build. Next: `003-catalogues` (spec drafted 2026-12-02: `/pile/{version}/catalogues/{name}.json`, the seven published catalogues, schemas.ts and header.ts copied whole; the sources stay in `/pile`'s index; plan and tasks drafted, 5 tasks, the first moving 002's dataset pieces to `src/shared/dataset/`), which indudex-web's plate needs; indudex-web can already run `pnpm api:types`.
 
 ## Decisions
 

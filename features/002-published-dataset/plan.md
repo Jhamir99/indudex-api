@@ -24,7 +24,7 @@ src/index.ts                   # PUBLISHED_DIR → DatasetFolder, createApp, ser
 ```
 
 - `src/app.ts` exports `createApp(dependencies)` instead of a ready `app`, so tests build it on a temporary folder and capture the log; `src/index.ts` builds the real one. `app.test.ts` moves to `createApp` with an empty folder.
-- The schemas' copy lives in `src/shared/` (a second feature, `003-reference-data`, will read it), and keeps the scrapper's file names and imports unchanged (`import { z } from "@hono/zod-openapi"`, `./offer.js`), so the files stay byte for byte equal.
+- The schemas' copy lives in `src/shared/` (a second feature, `003-catalogues`, will read it), and keeps the scrapper's file names and imports unchanged (`import { z } from "@hono/zod-openapi"`, `./offer.js`), so the files stay byte for byte equal.
 
 ## 2. Reading the dataset (FR-1 to FR-3)
 

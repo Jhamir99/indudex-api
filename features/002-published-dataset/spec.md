@@ -67,7 +67,7 @@ Shall answer, for any version on disk (the current one or another the processor 
 | `GET /pile/{version}/regions.json`  | `regions.json`                                                                                | `PublishedRegions` |
 | `GET /pile/{version}/today.json`    | `today.json`                                                                                  | `Today`            |
 
-A file name in `{file}` is lower-case letters, digits and hyphens ending in `.json`. Anything else, a version that is not a version name, a version that is not on disk (or no longer is), or a file it lacks answers 404 with `Cache-Control: no-store`, so the web asks `/pile` again. No other file of a version is served by this feature: the catalogues are `003-reference-data`'s, the companies and cards `005-company-directory`'s; `explain.txt.gz` and unfinished `.partial` folders never are.
+A file name in `{file}` is lower-case letters, digits and hyphens ending in `.json`. Anything else, a version that is not a version name, a version that is not on disk (or no longer is), or a file it lacks answers 404 with `Cache-Control: no-store`, so the web asks `/pile` again. No other file of a version is served by this feature: the catalogues are `003-catalogues`'s, the companies and cards `005-company-directory`'s; `explain.txt.gz` and unfinished `.partial` folders never are.
 _Acceptance:_ Tests for each route on a temporary dataset; an older kept version still served; a removed version, an unknown file, `..` and an encoded slash in the name, a `.partial` folder and `explain.txt.gz` all answer 404.
 
 **FR-8 — Compressed.**
@@ -109,7 +109,7 @@ _Acceptance:_ `docker compose up --build` with a published dataset answers `/pil
 
 ## 7. Out of scope
 
-- The catalogues and the sources: `003-reference-data`.
+- The catalogues: `003-catalogues` (the sources and their credit are in `index.json`, served by `/pile`).
 - One offer by its id: `004-offer-detail`. The directory and the cards: `005-company-directory`.
 - Validating the files served (FR-3), rate limiting, a CDN in front, HTTPS: the server's proxy, decided at deployment.
 - A database instead of files (`AGENTS.md`: later, behind the same module).
