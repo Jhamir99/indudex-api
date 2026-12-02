@@ -1,0 +1,24 @@
+# deps
+node_modules/
+
+# env and secrets
+.env
+.env.*
+!.env.example
+
+# personal tool settings
+.claude/settings.local.json
+
+# a local copy of the published dataset (PUBLISHED_DIR), written by indudex-scrapper's processor
+/published/
+
+# build
+dist/
+
+# logs
+*.log
+pnpm-debug.log*
+
+# misc
+.DS_Store
+coverage/

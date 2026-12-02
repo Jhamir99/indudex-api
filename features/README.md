@@ -1,0 +1,21 @@
+# Features
+
+One folder per feature, `NNN-<feature>/`, numbered in the order the features must be built: `spec.md` (what and why, written with `/spec`), `plan.md` (how, generated from the spec) and `tasks.md` (generated from the plan). A feature's code lives in `src/features/<feature>/` (no number); what two or more features use lives in `src/shared/`.
+
+Status: **outline** (context and references only; requirements still to write with `/spec`), **draft** (spec written), **planned** (plan and tasks approved), **in progress**, **done**.
+
+The repo was created on 2026-12-02 from the starter indudex-scrapper carried (`001`). The features follow what indudex-web needs, in its order: the pile for its search screen (web `004-offer-pile` to `006-results`) first, then what its later pages read.
+
+## Order
+
+A feature starts when the ones before it are closed.
+
+| #   | Feature                                     | Status  | What it covers                                                                        |
+| --- | ------------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| 001 | [service](001-service/)                     | done    | Hono app, `/health`, `/openapi.json`, CORS, Docker, compose with the web, CI          |
+| 002 | [published-dataset](002-published-dataset/) | outline | Read `current.json`, the schemas' copy, the pile's files by version, index and status |
+| 003 | [reference-data](003-reference-data/)       | outline | The published catalogues and the sources with their licences                          |
+| 004 | [offer-detail](004-offer-detail/)           | outline | One offer by its id, in the current version                                           |
+| 005 | [company-directory](005-company-directory/) | outline | The employers' directory and each company's card                                      |
+
+Why this order: `002` is all the web's search screen needs to download and match offers; `003` gives the web the catalogues its plate names by position and the sources it must credit; `004` and `005` serve pages that come later in the web (`006-results`, `010-company-directory`).
