@@ -7,6 +7,7 @@ import { POINTER_CHECK_MS } from "./pointer.js";
 import {
   CURRENT,
   OLDER,
+  UNFINISHED,
   pointerText,
   type TestDataset,
   writeTestDataset,
@@ -112,6 +113,91 @@ describe("GET /pile/status (published dataset FR-6)", () => {
   });
 });
 
+const SERVED = [
+  "index.json",
+  "offers/3115-es.json",
+  "offers/latest.json",
+  "offers/bad-es.json",
+  "words/t-0.json",
+  "words/b-0.json",
+  "words/c-es.json",
+  "words/o-0.json",
+  "places.json",
+  "regions.json",
+  "today.json",
+];
+
+describe("a version's files (published dataset FR-3, FR-7)", () => {
+  it("answers each file of the current and of an older kept version as stored, cached for good", async () => {
+    const { app, files } = await appOver();
+    for (const version of [CURRENT, OLDER])
+      for (const path of SERVED) {
+        const response = await app.request(`/pile/${version}/${path}`);
+        expect([path, response.status]).toEqual([path, 200]);
+        expect(response.headers.get("Cache-Control")).toBe(
+          "public, max-age=31536000, immutable",
+        );
+        expect(response.headers.get("Content-Type")).toBe(
+          "application/json; charset=utf-8",
+        );
+        expect(await response.text()).toBe(files[version]?.[path]);
+      }
+  });
+
+  it("answers 404, never cached, for what is not a file of a kept version", async () => {
+    const { app } = await appOver();
+    for (const [path, error] of [
+      [`/pile/20991231T000000Z/index.json`, "no-such-version"],
+      [`/pile/${UNFINISHED}/index.json`, "no-such-version"],
+      [`/pile/status/index.json`, "no-such-version"],
+      [`/pile/${CURRENT}/offers/nope-es.json`, "no-such-file"],
+      [`/pile/${CURRENT}/offers/..%2Fstatus.json`, "no-such-file"],
+      [`/pile/${CURRENT}/offers/..%2F..%2Fcurrent.json`, "no-such-file"],
+      [`/pile/${CURRENT}/offers/3115-ES.json`, "no-such-file"],
+      [`/pile/${CURRENT}/offers/3115-es.txt`, "no-such-file"],
+      [`/pile/${CURRENT}/words/x-0.json`, "no-such-file"],
+      [`/pile/${CURRENT}/words/t-1.json`, "no-such-file"],
+    ] as const) {
+      const response = await app.request(path);
+      expect([
+        path,
+        response.status,
+        response.headers.get("Cache-Control"),
+        await response.json(),
+      ]).toEqual([path, 404, "no-store", { error }]);
+    }
+  });
+
+  it("serves no other file of a version: other features' files and the operator's report", async () => {
+    const { app } = await appOver();
+    for (const path of [
+      "status.json",
+      "companies.json",
+      "catalogues/countries.json",
+      "explain.txt.gz",
+      "offers",
+      "",
+    ])
+      expect([
+        path,
+        (await app.request(`/pile/${CURRENT}/${path}`)).status,
+      ]).toEqual([path, 404]);
+  });
+
+  it("keeps serving a version's files after the pointer moves, and 404 once the processor removes it", async () => {
+    const { app, folder, wait } = await appOver();
+    await writeFile(join(folder, "current.json"), pointerText(OLDER));
+    wait(POINTER_CHECK_MS);
+    expect(
+      (await app.request(`/pile/${CURRENT}/offers/3115-es.json`)).status,
+    ).toBe(200);
+    await rm(join(folder, CURRENT), { recursive: true });
+    const gone = await app.request(`/pile/${CURRENT}/offers/3115-es.json`);
+    expect(gone.status).toBe(404);
+    expect(await gone.json()).toEqual({ error: "no-such-version" });
+  });
+});
+
 describe("the published dataset in /openapi.json (published dataset FR-9)", () => {
   it("describes /pile with its named answers", async () => {
     const { app } = await appOver();
@@ -129,6 +215,44 @@ describe("the published dataset in /openapi.json (published dataset FR-9)", () =
         "application/json"
       ].schema,
     ).toEqual({ $ref: "#/components/schemas/PublishedStatus" });
+    const schemaOf = (path: string) =>
+      spec.paths[path].get.responses["200"].content["application/json"].schema;
+    for (const [path, schema] of [
+      ["/pile/{version}/index.json", "PublishedIndex"],
+      ["/pile/{version}/offers/{file}", "OffersPart"],
+      ["/pile/{version}/words/{file}", "WordFile"],
+      ["/pile/{version}/places.json", "PublishedPlaces"],
+      ["/pile/{version}/regions.json", "PublishedRegions"],
+      ["/pile/{version}/today.json", "Today"],
+    ])
+      expect([path, schemaOf(path)]).toEqual([
+        path,
+        { $ref: `#/components/schemas/${schema}` },
+      ]);
+    const wordFiles = spec.components.schemas.WordFile.anyOf.map(
+      (option: { $ref: string }) => option.$ref.split("/").at(-1),
+    );
+    expect(wordFiles).toEqual([
+      "WordPieces",
+      "WordPairs",
+      "WordCountry",
+      "OffersBlock",
+    ]);
+    const parameters =
+      spec.paths["/pile/{version}/offers/{file}"].get.parameters;
+    expect(parameters).toEqual([
+      expect.objectContaining({
+        name: "version",
+        in: "path",
+        required: true,
+        schema: expect.objectContaining({ pattern: "^\\d{8}T\\d{6}Z$" }),
+      }),
+      expect.objectContaining({
+        name: "file",
+        in: "path",
+        schema: expect.objectContaining({ example: "2144-es.json" }),
+      }),
+    ]);
     expect(spec.components.schemas.Pile.properties.index).toEqual({
       $ref: "#/components/schemas/PublishedIndex",
     });
