@@ -1,5 +1,6 @@
 import { chmod, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { gunzipSync, inflateSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../../app.js";
 import { DatasetFolder } from "./dataset-folder.js";
@@ -195,6 +196,81 @@ describe("a version's files (published dataset FR-3, FR-7)", () => {
     const gone = await app.request(`/pile/${CURRENT}/offers/3115-es.json`);
     expect(gone.status).toBe(404);
     expect(await gone.json()).toEqual({ error: "no-such-version" });
+  });
+});
+
+describe("compression (published dataset FR-8)", () => {
+  // A shard larger than a file stream's chunk (64 KiB), so it is compressed as it is read.
+  const bigShard = JSON.stringify({
+    v: 1,
+    shard: "2144-es",
+    offers: Array.from({ length: 2000 }, (_, i) => ({
+      id: `offer${i}`,
+      t: "Process engineer",
+      c: "Acme",
+      l: "Vic",
+      cc: "es",
+      ci: "Vic",
+      d: "2026-12-01",
+      u: `https://acme.example/jobs/${i}`,
+      s: "feinaactiva",
+      f: ["2144"],
+    })),
+  });
+
+  async function withBigShard() {
+    const over = await appOver();
+    await writeFile(
+      join(over.folder, CURRENT, "offers/2144-es.json"),
+      bigShard,
+    );
+    return over;
+  }
+
+  it("gzips or deflates a shard as the request accepts, the same JSON once undone", async () => {
+    const { app } = await withBigShard();
+    expect(bigShard.length).toBeGreaterThan(64 * 1024);
+    for (const [encoding, undo] of [
+      ["gzip", gunzipSync],
+      ["deflate", inflateSync],
+    ] as const) {
+      const response = await app.request(
+        `/pile/${CURRENT}/offers/2144-es.json`,
+        { headers: { "Accept-Encoding": encoding } },
+      );
+      expect(response.headers.get("Content-Encoding")).toBe(encoding);
+      expect(response.headers.get("Content-Length")).toBeNull();
+      expect(response.headers.get("Vary")).toContain("Accept-Encoding");
+      const body = Buffer.from(await response.arrayBuffer());
+      expect(body.length).toBeLessThan(bigShard.length / 5);
+      expect(undo(body).toString("utf8")).toBe(bigShard);
+    }
+  });
+
+  it("sends it plain when the request accepts neither", async () => {
+    const { app } = await withBigShard();
+    for (const headers of [{}, { "Accept-Encoding": "identity" }] as Record<
+      string,
+      string
+    >[]) {
+      const response = await app.request(
+        `/pile/${CURRENT}/offers/2144-es.json`,
+        { headers },
+      );
+      expect(response.headers.get("Content-Encoding")).toBeNull();
+      expect(response.headers.get("Content-Length")).toBe(
+        String(Buffer.byteLength(bigShard)),
+      );
+      expect(await response.text()).toBe(bigShard);
+    }
+  });
+
+  it("compresses /pile too", async () => {
+    const { app } = await withBigShard();
+    const response = await app.request("/pile", {
+      headers: { "Accept-Encoding": "gzip" },
+    });
+    expect(response.headers.get("Content-Encoding")).toBe("gzip");
   });
 });
 

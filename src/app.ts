@@ -1,4 +1,5 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { compress } from "hono/compress";
 import { cors } from "hono/cors";
 import {
   type DatasetFolder,
@@ -38,6 +39,8 @@ export function createApp({ dataset }: AppDependencies) {
     .split(",")
     .map((origin) => origin.trim());
   app.use("*", cors({ origin: allowedOrigins, allowMethods: ["GET"] }));
+  // Compressed here rather than by a proxy, so it is the same locally, in Docker and behind any proxy (FR-8).
+  app.use("*", compress());
 
   app.openapi(healthRoute, (c) => {
     return c.json({ status: "ok" } as const, 200);

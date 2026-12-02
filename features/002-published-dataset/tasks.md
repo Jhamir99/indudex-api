@@ -34,8 +34,10 @@ Generated from `spec.md` and `plan.md`. Tasks are ordered by dependency and have
 - [x] **T007 — A version's files** · FR: FR-7, FR-9 · Depends: T005
       Done when: the six routes of FR-7 answer each file of the current and of an older kept version with `immutable`, as stored; the patterns of plan §3 refuse `..`, `%2F`, upper-case, other extensions, `explain.txt.gz`, a `.partial` version, `status` as a version, a removed version and a missing file, each with 404 and `no-store`; `/openapi.json` names each route's parameters (with pattern and example) and schemas (`oneOf` the four word files for `words/{file}`).
       2026-12-02: done. The names' patterns are in `file-names.ts` and declared as path parameters; a name they refuse answers 404 (the sub-app's `defaultHook`), `no-such-version` when the version is the bad part. A missing file of a kept version is `no-such-file`, a version not on disk `no-such-version` (`DatasetFolder.hasVersion`). The word files' route answers `WordFile`, an `anyOf` of the four schemas (zod's union), not a `oneOf`.
-- [ ] **T008 — Compression** · FR: FR-8 · Depends: T007
+- [x] **T008 — Compression** · FR: FR-8 · Depends: T007
       Done when: `hono/compress` runs on every route; a shard asked with `Accept-Encoding: gzip` comes with `Content-Encoding: gzip` and the same JSON once decompressed, with `deflate` likewise, and plain without either; the shard is streamed, not read whole (checked by a shard larger than the stream's chunk).
+
+      2026-12-02: done. `hono/compress` after CORS: gzip or deflate (its only two), `Vary: Accept-Encoding`, `Content-Length` dropped when compressed and kept when plain; answers under 1 KB stay plain. Tested on a shard of 2,000 offers (over 64 KiB, so compressed as it streams), which shrinks more than five times.
 
 ## Part D — Running it
 
