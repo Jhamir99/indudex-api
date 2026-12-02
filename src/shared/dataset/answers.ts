@@ -1,5 +1,5 @@
 import { z } from "@hono/zod-openapi";
-import type { TypedResponse } from "hono";
+import type { Context, TypedResponse } from "hono";
 
 // What the routes answer besides a published file: the error body and the cache rules (FR-5 to FR-7).
 
@@ -40,3 +40,10 @@ export function storedJson<Data>(
   });
   return response as unknown as TypedResponse<Data, 200, "json">;
 }
+
+// An error answer, never cached (published dataset FR-5 to FR-7).
+export const failure = <Status extends 404 | 503>(
+  c: Context,
+  error: ApiErrorCode,
+  status: Status,
+) => c.json({ error }, status, { "Cache-Control": CACHE_NONE });

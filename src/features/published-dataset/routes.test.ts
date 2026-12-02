@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { gunzipSync, inflateSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../../app.js";
-import { DatasetFolder } from "./dataset-folder.js";
-import { POINTER_CHECK_MS } from "./pointer.js";
+import { DatasetFolder } from "../../shared/dataset/dataset-folder.js";
+import { POINTER_CHECK_MS } from "../../shared/dataset/pointer.js";
 import {
   CURRENT,
   OLDER,
@@ -12,7 +12,7 @@ import {
   pointerText,
   type TestDataset,
   writeTestDataset,
-} from "./test-dataset.js";
+} from "../../shared/dataset/test-dataset.js";
 
 const datasets: TestDataset[] = [];
 

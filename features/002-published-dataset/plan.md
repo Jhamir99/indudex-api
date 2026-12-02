@@ -4,6 +4,8 @@ Implements `spec.md` (FR-1 to FR-12). Status: done (2026-12-02). Reads what indu
 
 ## 1. Layout
 
+> Paths after `003-catalogues` T001 (2026-12-02): `dataset-folder.ts`, `pointer.ts`, `answers.ts` and `test-dataset.ts` moved to `src/shared/dataset/` (with `version-file.ts` and `parameters.ts` taken out of `routes.ts` and `file-names.ts`), and `schemas-check.ts` to `src/shared/`, because the catalogues' route uses them too. The layout below is as built for 002.
+
 ```
 src/shared/published/          # the copy of the scrapper's src/shared/schemas/published/ (FR-4), byte for byte
   offer.ts                     # Offer, OffersPart

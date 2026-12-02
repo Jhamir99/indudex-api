@@ -1,13 +1,22 @@
+import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
-import { createApp } from "../app.js";
-import { DatasetFolder } from "../features/published-dataset/index.js";
+import { requestLog } from "./request-log.js";
 
+// An app shaped like the API's: the log first, routes mounted from a sub-app.
 function appLogging() {
   const lines: string[] = [];
-  const app = createApp({
-    dataset: new DatasetFolder("/nonexistent/published", { log: () => {} }),
-    log: (line) => lines.push(line),
-  });
+  const pile = new Hono();
+  pile.get("/pile/:version/offers/:file", (c) =>
+    c.json({ error: "no-such-version" }, 404),
+  );
+  pile.get("/pile", (c) => c.json({}));
+  const app = new Hono();
+  app.use(
+    "*",
+    requestLog((line) => lines.push(line)),
+  );
+  app.get("/health", (c) => c.json({ status: "ok" }));
+  app.route("/", pile);
   return { app, lines };
 }
 

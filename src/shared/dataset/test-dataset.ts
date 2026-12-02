@@ -8,14 +8,14 @@ import {
   PublishedRegions,
   PublishedStatus,
   Today,
-} from "../../shared/published/dataset.js";
-import { type Offer, OffersPart } from "../../shared/published/offer.js";
+} from "../published/dataset.js";
+import { type Offer, OffersPart } from "../published/offer.js";
 import {
   OffersBlock,
   WordCountry,
   WordPairs,
   WordPieces,
-} from "../../shared/published/words.js";
+} from "../published/words.js";
 
 // A small published dataset for tests, as indudex-scrapper's processor lays it out (plan §8): two whole versions,
 // the pointer on the newer, an unfinished build, the operator's report, and one shard that is deliberately not an

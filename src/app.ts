@@ -1,10 +1,8 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { compress } from "hono/compress";
 import { cors } from "hono/cors";
-import {
-  type DatasetFolder,
-  pileRoutes,
-} from "./features/published-dataset/index.js";
+import { pileRoutes } from "./features/published-dataset/index.js";
+import type { DatasetFolder } from "./shared/dataset/dataset-folder.js";
 import { requestLog } from "./shared/request-log.js";
 
 export interface AppDependencies {

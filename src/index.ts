@@ -3,7 +3,7 @@ import { createApp } from "./app.js";
 import {
   DatasetFolder,
   publishedDirectory,
-} from "./features/published-dataset/index.js";
+} from "./shared/dataset/dataset-folder.js";
 
 const port = Number(process.env.PORT) || 4000;
 const dataset = new DatasetFolder(publishedDirectory());

@@ -38,7 +38,7 @@ Before calling a change done, run what CI runs: `pnpm lint && pnpm format:check 
 
 TypeScript config is split: `tsconfig.json` type-checks everything and emits nothing; `tsconfig.build.json` extends it and compiles only `src/` (excluding `*.test.ts` and the tests' helpers `test-*.ts`) into `dist/`.
 
-Tests live next to the code they test (`src/**/*.test.ts`). Test routes with `createApp({ dataset, log })` from `src/app.ts` and `app.request(...)`; never start a server in tests. `src/features/published-dataset/test-dataset.ts` writes a small dataset into a temporary folder.
+Tests live next to the code they test (`src/**/*.test.ts`). Test routes with `createApp({ dataset, log })` from `src/app.ts` and `app.request(...)`; never start a server in tests. `src/shared/dataset/test-dataset.ts` writes a small dataset into a temporary folder.
 
 pnpm is pinned via `packageManager` in `package.json`. Node 25+ no longer bundles corepack, so pnpm is installed globally with `npm i -g pnpm`. Never use `npm install` here: it would create a `package-lock.json` next to `pnpm-lock.yaml`.
 
@@ -54,7 +54,7 @@ Tooling (the same as indudex-scrapper's):
 
 - Node 26, **TypeScript 7** (strict, ESM / `NodeNext`, `verbatimModuleSyntax`), `tsx` for development. `tsx` and Vitest strip types without checking them: run `pnpm typecheck`.
 - Hono 4 served by `@hono/node-server`.
-- Zod 4 + `@hono/zod-openapi` 1. Import `z` from `@hono/zod-openapi` (it adds `.openapi()`), not from `zod`. `src/app.ts` is an `OpenAPIHono` app: routes are `createRoute` + `app.openapi(...)`, schemas are named with `.openapi('Name')` so they land in `components.schemas`, and `app.doc31('/openapi.json', ...)` serves the spec. Current routes: `GET /health`, `GET /openapi.json`, `GET /pile`, `GET /pile/status`, `GET /pile/{version}/{index,places,regions,today}.json`, `GET /pile/{version}/offers/{file}`, `GET /pile/{version}/words/{file}`. A published file is streamed as stored, never parsed: `storedJson` (`answers.ts`) types its bytes as the route's JSON, because @hono/zod-openapi accepts only `c.json`'s typed answers (the one cast). A route's parameters that fail their pattern answer 404 through the sub-app's `defaultHook`.
+- Zod 4 + `@hono/zod-openapi` 1. Import `z` from `@hono/zod-openapi` (it adds `.openapi()`), not from `zod`. `src/app.ts` is an `OpenAPIHono` app: routes are `createRoute` + `app.openapi(...)`, schemas are named with `.openapi('Name')` so they land in `components.schemas`, and `app.doc31('/openapi.json', ...)` serves the spec. Current routes: `GET /health`, `GET /openapi.json`, `GET /pile`, `GET /pile/status`, `GET /pile/{version}/{index,places,regions,today}.json`, `GET /pile/{version}/offers/{file}`, `GET /pile/{version}/words/{file}`. A published file is streamed as stored, never parsed: `storedJson` (`src/shared/dataset/answers.ts`) types its bytes as the route's JSON, because @hono/zod-openapi accepts only `c.json`'s typed answers (the one cast). A route's parameters that fail their pattern answer 404 through the sub-app's `defaultHook`.
 - Vitest 5 (`vitest.config.ts`, Node environment).
 
 ## Intended structure
@@ -67,9 +67,12 @@ src/
   index.ts            # starts the server (PORT, default 4000) over PUBLISHED_DIR
   app.ts              # createApp({ dataset, log }): request log, CORS, compress, health, the pile's routes, /openapi.json
   bin/schemas-check.ts   # pnpm schemas:check
-  features/published-dataset/   # 002: dataset-folder.ts (DatasetFolder, the only reader of the folder),
-                      # pointer.ts (current.json, checked every 10 s), routes.ts (pileRoutes), file-names.ts,
-                      # answers.ts (ApiError, cache rules, storedJson), schemas-check.ts, test-dataset.ts
+  features/published-dataset/   # 002: routes.ts (pileRoutes), file-names.ts (offers and words names)
+  shared/dataset/     # what the routes to a version's files share: dataset-folder.ts (DatasetFolder, the only reader
+                      # of the folder), pointer.ts (current.json, checked every 10 s), answers.ts (ApiError, cache rules,
+                      # storedJson, failure), version-file.ts (versionFile, storedFile), parameters.ts (VersionParameter,
+                      # notFoundOnBadParameters), test-dataset.ts
+  shared/schemas-check.ts   # compareFolders, for pnpm schemas:check
   shared/published/   # the copy of indudex-scrapper's src/shared/schemas/published/ (offer, dataset, words), byte for byte
   shared/request-log.ts   # one JSON line per request: method, route pattern, status, ms
 ```

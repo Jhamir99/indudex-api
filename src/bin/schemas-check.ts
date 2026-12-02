@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compareFolders } from "../features/published-dataset/schemas-check.js";
+import { compareFolders } from "../shared/schemas-check.js";
 
 // `pnpm schemas:check`: the copy of the published dataset's schemas against a checkout of indudex-scrapper
 // (SCRAPPER_DIR, default ../indudex-scrapper next to this repo).

@@ -1,18 +1,7 @@
 import { z } from "@hono/zod-openapi";
-import { VERSION_NAME } from "./pointer.js";
 
-// The names a version's routes accept (FR-7). The folder checks every path again (DatasetFolder), so a name these
-// let through can still never leave its version.
-
-/** A version: its build's UTC time. */
-export const VersionParameter = z
-  .string()
-  .regex(VERSION_NAME)
-  .openapi({
-    param: { name: "version", in: "path" },
-    example: "20261202T100000Z",
-    description: "The version, as `GET /pile` names it",
-  });
+// The file names the pile's routes accept (FR-7); the version's parameter is shared (src/shared/dataset/). The folder
+// checks every path again (DatasetFolder), so a name these let through can still never leave its version.
 
 /** A part of the pile: offers/<family>-<country>[-n].json, offers/latest[-n].json, offers/latest-optional.json. */
 export const OffersFileParameter = z

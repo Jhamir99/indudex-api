@@ -1,6 +1,4 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { Readable } from "node:stream";
-import type { Context } from "hono";
 import {
   PublishedIndex,
   PublishedPlaces,
@@ -16,19 +14,18 @@ import {
   WordPieces,
 } from "../../shared/published/words.js";
 import {
-  type ApiErrorCode,
   CACHE_CURRENT,
-  CACHE_NONE,
-  CACHE_VERSION,
   errorAnswer,
+  failure,
   storedJson,
-} from "./answers.js";
-import type { DatasetFolder } from "./dataset-folder.js";
+} from "../../shared/dataset/answers.js";
+import type { DatasetFolder } from "../../shared/dataset/dataset-folder.js";
 import {
-  OffersFileParameter,
+  notFoundOnBadParameters,
   VersionParameter,
-  WordsFileParameter,
-} from "./file-names.js";
+} from "../../shared/dataset/parameters.js";
+import { storedFile, versionFile } from "../../shared/dataset/version-file.js";
+import { OffersFileParameter, WordsFileParameter } from "./file-names.js";
 
 /** GET /pile: the current version and its index, in one answer. */
 export const Pile = z
@@ -141,40 +138,11 @@ const todayRoute = versionRoute(
   Today,
 );
 
-const failure = <Status extends 404 | 503>(
-  c: Context,
-  error: ApiErrorCode,
-  status: Status,
-) => c.json({ error }, status, { "Cache-Control": CACHE_NONE });
-
 // The routes of the published dataset, for src/app.ts.
 export function pileRoutes(dataset: DatasetFolder) {
-  // A name the routes do not accept is a file that is not there (FR-7), not a bad request.
-  const app = new OpenAPIHono({
-    defaultHook: (result, c) => {
-      if (result.success) return;
-      const badVersion = result.error.issues.some(
-        (issue) => issue.path[0] === "version",
-      );
-      return failure(c, badVersion ? "no-such-version" : "no-such-file", 404);
-    },
-  });
+  const app = new OpenAPIHono({ defaultHook: notFoundOnBadParameters });
   // The current version's index, read once per version and never parsed (FR-3).
   let held: { version: string; text: string } | null = null;
-
-  // A stored file streamed as it is (FR-3), with its cache rule; null when it is not there.
-  async function fileAnswer<Data>(
-    version: string,
-    path: string,
-    cache: string,
-  ) {
-    const opened = await dataset.openFile(version, path);
-    if (!opened) return null;
-    return storedJson<Data>(
-      Readable.toWeb(opened.stream) as ReadableStream<Uint8Array>,
-      { "Cache-Control": cache, "Content-Length": String(opened.size) },
-    );
-  }
 
   app.openapi(pileRoute, async (c) => {
     const current = await dataset.current();
@@ -199,7 +167,8 @@ export function pileRoutes(dataset: DatasetFolder) {
     if (current.state === "broken")
       return failure(c, "dataset-unavailable", 503);
     return (
-      (await fileAnswer<z.infer<typeof PublishedStatus>>(
+      (await storedFile<z.infer<typeof PublishedStatus>>(
+        dataset,
         current.version,
         "status.json",
         CACHE_CURRENT,
@@ -207,17 +176,10 @@ export function pileRoutes(dataset: DatasetFolder) {
     );
   });
 
-  // One file of a version on disk; which of the two is missing tells the web whether to read /pile again.
-  async function versionFile<Data>(c: Context, version: string, path: string) {
-    const answer = await fileAnswer<Data>(version, path, CACHE_VERSION);
-    if (answer) return answer;
-    const kept = await dataset.hasVersion(version);
-    return failure(c, kept ? "no-such-file" : "no-such-version", 404);
-  }
-
   app.openapi(indexRoute, (c) =>
     versionFile<z.infer<typeof PublishedIndex>>(
       c,
+      dataset,
       c.req.valid("param").version,
       "index.json",
     ),
@@ -226,17 +188,24 @@ export function pileRoutes(dataset: DatasetFolder) {
     const { version, file } = c.req.valid("param");
     return versionFile<z.infer<typeof OffersPart>>(
       c,
+      dataset,
       version,
       `offers/${file}`,
     );
   });
   app.openapi(wordsRoute, (c) => {
     const { version, file } = c.req.valid("param");
-    return versionFile<z.infer<typeof WordFile>>(c, version, `words/${file}`);
+    return versionFile<z.infer<typeof WordFile>>(
+      c,
+      dataset,
+      version,
+      `words/${file}`,
+    );
   });
   app.openapi(placesRoute, (c) =>
     versionFile<z.infer<typeof PublishedPlaces>>(
       c,
+      dataset,
       c.req.valid("param").version,
       "places.json",
     ),
@@ -244,6 +213,7 @@ export function pileRoutes(dataset: DatasetFolder) {
   app.openapi(regionsRoute, (c) =>
     versionFile<z.infer<typeof PublishedRegions>>(
       c,
+      dataset,
       c.req.valid("param").version,
       "regions.json",
     ),
@@ -251,6 +221,7 @@ export function pileRoutes(dataset: DatasetFolder) {
   app.openapi(todayRoute, (c) =>
     versionFile<z.infer<typeof Today>>(
       c,
+      dataset,
       c.req.valid("param").version,
       "today.json",
     ),

@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { CurrentVersion } from "../../shared/published/dataset.js";
+import { CurrentVersion } from "../published/dataset.js";
 
 // current.json, the processor's pointer to the version it last published whole (indudex-scrapper
 // src/shared/storage/published-dataset.ts writes it). Read as JSON only to know the version (FR-2, FR-3).

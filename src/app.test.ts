@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "./app.js";
-import { DatasetFolder } from "./features/published-dataset/index.js";
+import { DatasetFolder } from "./shared/dataset/dataset-folder.js";
 
 // No dataset: these routes do not read it.
 const app = createApp({
@@ -46,5 +46,19 @@ describe("GET /openapi.json", () => {
     expect(spec.openapi).toBe("3.1.0");
     expect(spec.paths["/health"].get).toBeDefined();
     expect(spec.components.schemas.Health).toBeDefined();
+  });
+});
+
+describe("the request log", () => {
+  it("is wired first, one line per request", async () => {
+    const lines: string[] = [];
+    const logged = createApp({
+      dataset: new DatasetFolder("/nonexistent/published", { log: () => {} }),
+      log: (line) => lines.push(line),
+    });
+    await logged.request("/health");
+    expect(lines.map((line) => JSON.parse(line))).toEqual([
+      { method: "GET", route: "/health", status: 200, ms: expect.any(Number) },
+    ]);
   });
 });
