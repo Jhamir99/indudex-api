@@ -11,6 +11,15 @@ import {
 } from "../published/dataset.js";
 import { type Offer, OffersPart } from "../published/offer.js";
 import {
+  Countries,
+  Degrees,
+  Families,
+  Languages,
+  Occupations,
+  Seniority,
+  Vetoes,
+} from "../catalogues/schemas.js";
+import {
   OffersBlock,
   WordCountry,
   WordPairs,
@@ -44,6 +53,84 @@ const offer: Offer = {
 
 const json = (schema: { parse(value: unknown): unknown }, value: unknown) =>
   JSON.stringify(schema.parse(value));
+
+// The seven catalogues the processor publishes in each version (catalogues spec), one entry each, with the header
+// that credits their sources.
+const about = {
+  description: "A test catalogue.",
+  sources: [
+    {
+      name: "ESCO",
+      url: "https://esco.ec.europa.eu/",
+      licence: "CC BY 4.0",
+    },
+  ],
+  builtAt: "2026-11-19",
+  builtBy: "by hand",
+  importedFrom: "test-dataset.ts",
+};
+
+export const CATALOGUE_NAMES = [
+  "families",
+  "occupations",
+  "countries",
+  "languages",
+  "degrees",
+  "seniority",
+  "vetoes",
+] as const;
+
+function catalogueFiles(): Record<string, string> {
+  const catalogues = {
+    families: json(Families, {
+      about,
+      groups: [{ id: "technicians", label: "Technicians", isco: ["311"] }],
+      families: [
+        {
+          id: "3115",
+          group: "technicians",
+          label: "Mechanical engineering technicians",
+          es: "Técnicos en ingeniería mecánica",
+          isco_title: "Mechanical engineering technicians",
+          isco: ["3115"],
+        },
+      ],
+    }),
+    occupations: json(Occupations, {
+      about,
+      occupations: [{ code: "3115.1", label: "Maintenance technician" }],
+    }),
+    countries: json(Countries, {
+      about,
+      countries: [
+        { iso: "es", name: "Spain", aliases: ["España"], cities: ["Vic"] },
+      ],
+    }),
+    languages: json(Languages, {
+      about,
+      languages: [{ code: "ca", label: "Catalan", names: ["català"] }],
+    }),
+    degrees: json(Degrees, {
+      about,
+      words: "degree|grado",
+      degrees: [{ id: "engineering", label: "Engineering", stems: "engin" }],
+    }),
+    seniority: json(Seniority, {
+      about,
+      levels: [{ id: "junior", label: "Junior", negatives: ["senior"] }],
+    }),
+    vetoes: json(Vetoes, {
+      about,
+      vetoes: [{ id: "shifts", label: "No shifts", terms: ["shift"] }],
+    }),
+  } satisfies Record<(typeof CATALOGUE_NAMES)[number], string>;
+  return Object.fromEntries(
+    Object.entries(catalogues).map(([name, text]) => [
+      `catalogues/${name}.json`,
+      text,
+    ]),
+  );
+}
 
 function versionFiles(version: string): Record<string, string> {
   return {
@@ -137,7 +224,7 @@ function versionFiles(version: string): Record<string, string> {
     }),
     "today.json": json(Today, { v: 1, offers: [], latest: {} }),
     "companies.json": "{}",
-    "catalogues/countries.json": "{}",
+    ...catalogueFiles(),
     "explain.txt.gz": "not served",
   };
 }
@@ -161,14 +248,21 @@ export async function writeFiles(
 export const pointerText = (version: string) =>
   `${json(CurrentVersion, { v: 1, version })}\n`;
 
-// The dataset in a new temporary folder; `pointer: false` leaves current.json out (nothing published yet).
+// The dataset in a new temporary folder; `pointer: false` leaves current.json out (nothing published yet), and
+// `leaveOut` names files the current version lacks.
 export async function writeTestDataset({
   pointer = true,
-}: { pointer?: boolean } = {}): Promise<TestDataset> {
+  leaveOut = [],
+}: {
+  pointer?: boolean;
+  leaveOut?: readonly string[];
+} = {}): Promise<TestDataset> {
   const folder = await mkdtemp(join(tmpdir(), "published-"));
+  const current = versionFiles(CURRENT);
+  for (const path of leaveOut) delete current[path];
   const files = {
     [OLDER]: versionFiles(OLDER),
-    [CURRENT]: versionFiles(CURRENT),
+    [CURRENT]: current,
     [UNFINISHED]: versionFiles(UNFINISHED),
   };
   for (const [version, contents] of Object.entries(files))
