@@ -174,7 +174,6 @@ describe("a version's files (published dataset FR-3, FR-7)", () => {
     for (const path of [
       "status.json",
       "companies.json",
-      "catalogues/countries.json",
       "explain.txt.gz",
       "offers",
       "",

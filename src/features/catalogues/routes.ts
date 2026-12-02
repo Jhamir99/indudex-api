@@ -1,0 +1,89 @@
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import {
+  Countries,
+  Degrees,
+  Families,
+  Languages,
+  Occupations,
+  Seniority,
+  Vetoes,
+} from "../../shared/catalogues/schemas.js";
+import { errorAnswer } from "../../shared/dataset/answers.js";
+import type { DatasetFolder } from "../../shared/dataset/dataset-folder.js";
+import {
+  notFoundOnBadParameters,
+  VersionParameter,
+} from "../../shared/dataset/parameters.js";
+import { versionFile } from "../../shared/dataset/version-file.js";
+
+// The catalogues each version holds (catalogues spec FR-1), in indudex-scrapper's order (PUBLISHED_CATALOGUES there):
+// the ones the web reads. The processor's other catalogues are never published.
+export const CATALOGUE_FILES = [
+  "families.json",
+  "occupations.json",
+  "countries.json",
+  "languages.json",
+  "degrees.json",
+  "seniority.json",
+  "vetoes.json",
+] as const;
+
+/** A catalogue as published: its `about` header (sources and licences), then its entries in their fixed order. */
+const Catalogue = z
+  .union([
+    Families,
+    Occupations,
+    Countries,
+    Languages,
+    Degrees,
+    Seniority,
+    Vetoes,
+  ])
+  .openapi("Catalogue");
+
+// A file name, not a name before ".json": Hono reads `{name}.json` as one parameter called "name.json".
+const CatalogueFileParameter = z.enum(CATALOGUE_FILES).openapi({
+  param: { name: "file", in: "path" },
+  example: "families.json",
+  description:
+    "A catalogue: its entries' positions are what a profile code stores",
+});
+
+const catalogueRoute = createRoute({
+  method: "get",
+  path: "/pile/{version}/catalogues/{file}",
+  summary: "A catalogue of a version",
+  description:
+    "Families, occupations, countries, languages, degrees, seniority levels or vetoes, as the version was built " +
+    "with them, the sources and their licences in `about`. Read with the offers of the same version.",
+  request: {
+    params: z.object({
+      version: VersionParameter,
+      file: CatalogueFileParameter,
+    }),
+  },
+  responses: {
+    200: {
+      description: "The catalogue, as published; never changes under this path",
+      content: { "application/json": { schema: Catalogue } },
+    },
+    404: errorAnswer(
+      "The version is not kept (`no-such-version`: read `GET /pile` again), or it has no such catalogue (`no-such-file`)",
+    ),
+  },
+});
+
+// The catalogues' route, for src/app.ts.
+export function catalogueRoutes(dataset: DatasetFolder) {
+  const app = new OpenAPIHono({ defaultHook: notFoundOnBadParameters });
+  app.openapi(catalogueRoute, (c) => {
+    const { version, file } = c.req.valid("param");
+    return versionFile<z.infer<typeof Catalogue>>(
+      c,
+      dataset,
+      version,
+      `catalogues/${file}`,
+    );
+  });
+  return app;
+}

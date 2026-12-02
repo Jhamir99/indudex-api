@@ -1,6 +1,6 @@
 # Spec: Catalogues
 
-Status: approved (2026-12-02). Requirements written from the outline (then `003-reference-data`) with the owner's answers of 2026-12-02: the catalogues are served by version, one file each, cached for good; the sources and their credit need no route of their own, as `/pile`'s index carries them (the feature was renamed for it); the catalogues' schemas are copied whole from indudex-scrapper (`schemas.ts`, `header.ts`) and checked like the dataset's.
+Status: approved (2026-12-02; the parameter is `{file}`, not `{name}.json`, since T004: same addresses). Requirements written from the outline (then `003-reference-data`) with the owner's answers of 2026-12-02: the catalogues are served by version, one file each, cached for good; the sources and their credit need no route of their own, as `/pile`'s index carries them (the feature was renamed for it); the catalogues' schemas are copied whole from indudex-scrapper (`schemas.ts`, `header.ts`) and checked like the dataset's.
 
 ## 1. Context and goal
 
@@ -27,7 +27,7 @@ Each version the processor publishes holds the seven catalogues the web reads, a
 ## 4. Functional requirements
 
 **FR-1 — A version's catalogues.**
-`GET /pile/{version}/catalogues/{name}.json` shall answer the catalogue of that version, for `name` among `families`, `occupations`, `countries`, `languages`, `degrees`, `seniority`, `vetoes`, as stored (its `about` header included), with `Cache-Control: public, max-age=31536000, immutable`, for any version on disk, as `002-published-dataset`'s FR-7 does for the pile's files: read through the same folder module, never parsed or validated (002 FR-3), compressed (002 FR-8), logged by its route's pattern (002 FR-11).
+`GET /pile/{version}/catalogues/{file}` shall answer the catalogue of that version, for `file` among `families.json`, `occupations.json`, `countries.json`, `languages.json`, `degrees.json`, `seniority.json`, `vetoes.json`, as stored (its `about` header included), with `Cache-Control: public, max-age=31536000, immutable`, for any version on disk, as `002-published-dataset`'s FR-7 does for the pile's files: read through the same folder module, never parsed or validated (002 FR-3), compressed (002 FR-8), logged by its route's pattern (002 FR-11).
 _Acceptance:_ Tests for each of the seven names on the current and on an older kept version: the bytes as stored, the cache header, compressed when asked.
 
 **FR-2 — What is not a catalogue.**
@@ -39,7 +39,7 @@ The catalogues' schemas shall be a byte-for-byte copy of indudex-scrapper's `src
 _Acceptance:_ Tests of the check on a folder pair where only the named files are compared; `pnpm schemas:check` passes against the scrapper and fails, naming the file, after a change to the copy.
 
 **FR-4 — Described in OpenAPI.**
-The route shall be in `/openapi.json` with its `version` parameter (002's), its `name` parameter as an enumeration of the seven names, its 200 answer and its 404 (`ApiError`). The 200 answer is described as one of the seven catalogue schemas (`Families`, `Occupations`, `Countries`, `Languages`, `Degrees`, `Seniority`, `Vetoes`, each with its `about` as `CatalogueHeader`), so indudex-web's `pnpm api:types` gives typed catalogues.
+The route shall be in `/openapi.json` with its `version` parameter (002's), its `file` parameter as an enumeration of the seven file names, its 200 answer and its 404 (`ApiError`). The 200 answer is described as one of the seven catalogue schemas (`Families`, `Occupations`, `Countries`, `Languages`, `Degrees`, `Seniority`, `Vetoes`, each with its `about` as `CatalogueHeader`), so indudex-web's `pnpm api:types` gives typed catalogues.
 _Acceptance:_ A test reads `/openapi.json` and finds the route, the enumeration of names and the seven named schemas.
 
 ## 5. Non-functional requirements
