@@ -1,6 +1,6 @@
 # Plan: Catalogues
 
-Implements `spec.md` (FR-1 to FR-4). Status: approved (2026-12-02). Serves the files indudex-scrapper's publication writes into each version as `catalogues/<name>.json` (`publishedCatalogues` in its `src/shared/catalogues/published.ts`), the way `002-published-dataset` serves the pile's files.
+Implements `spec.md` (FR-1 to FR-4). Status: done (2026-12-02). Serves the files indudex-scrapper's publication writes into each version as `catalogues/<name>.json` (`publishedCatalogues` in its `src/shared/catalogues/published.ts`), the way `002-published-dataset` serves the pile's files.
 
 ## 1. What moves to `src/shared/` first
 

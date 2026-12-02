@@ -1,6 +1,6 @@
 # Spec: Catalogues
 
-Status: approved (2026-12-02; the parameter is `{file}`, not `{name}.json`, since T004: same addresses). Requirements written from the outline (then `003-reference-data`) with the owner's answers of 2026-12-02: the catalogues are served by version, one file each, cached for good; the sources and their credit need no route of their own, as `/pile`'s index carries them (the feature was renamed for it); the catalogues' schemas are copied whole from indudex-scrapper (`schemas.ts`, `header.ts`) and checked like the dataset's.
+Status: done (2026-12-02; the parameter is `{file}`, not `{name}.json`, since T004: same addresses). Requirements written from the outline (then `003-reference-data`) with the owner's answers of 2026-12-02: the catalogues are served by version, one file each, cached for good; the sources and their credit need no route of their own, as `/pile`'s index carries them (the feature was renamed for it); the catalogues' schemas are copied whole from indudex-scrapper (`schemas.ts`, `header.ts`) and checked like the dataset's.
 
 ## 1. Context and goal
 

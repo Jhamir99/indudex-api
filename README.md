@@ -9,7 +9,7 @@ It serves, read-only, the dataset that [indudex-scrapper](https://github.com/Jha
 
 This is part of a rewrite of [JustJans/indudex](https://github.com/JustJans/indudex), split into a scrapper, this API and a frontend.
 
-> Status: the service shell (`/health`, `/openapi.json`, CORS, Docker) and the published dataset (`/pile`, `/pile/status`, `/pile/{version}/…`). The rest is specified feature by feature in [`features/`](features/README.md).
+> Status: the service shell (`/health`, `/openapi.json`, CORS, Docker) the published dataset (`/pile`, `/pile/status`, `/pile/{version}/…`) and its catalogues (`/pile/{version}/catalogues/…`). The rest is specified feature by feature in [`features/`](features/README.md).
 
 ## Running it
 

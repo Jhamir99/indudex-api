@@ -5,7 +5,7 @@ Working memory of indudex-api. Rules for keeping it: see "Memory" in `AGENTS.md`
 ## Current state
 
 - Repo created on 2026-12-02 from the Hono starter moved out of indudex-scrapper (`001-service`, done): `/health`, `/openapi.json`, CORS, Dockerfile, `docker-compose.yml` with the web, CI. Same tooling as the scrapper.
-- `002-published-dataset` done (2026-12-02): `/pile`, `/pile/status`, `/pile/{version}/…`, compressed, logged by route pattern, Docker with the dataset read-only; measured on indudex.com's own files (a 4.26 MB shard gzipped in about 60 ms). The CI job `schemas` is red until indudex-scrapper's PR #5 (word index schemas) is merged. To measure again on the server after the processor's first build. Next: `003-catalogues` (spec drafted 2026-12-02: `/pile/{version}/catalogues/{name}.json`, the seven published catalogues, schemas.ts and header.ts copied whole; the sources stay in `/pile`'s index; plan and tasks drafted, 5 tasks, the first moving 002's dataset pieces to `src/shared/dataset/`), which indudex-web's plate needs; indudex-web can already run `pnpm api:types`.
+- `002-published-dataset` done (2026-12-02): `/pile`, `/pile/status`, `/pile/{version}/…`, compressed, logged by route pattern, Docker with the dataset read-only; measured on indudex.com's own files (a 4.26 MB shard gzipped in about 60 ms). The CI job `schemas` is red until indudex-scrapper's PR #5 (word index schemas) is merged. To measure again on the server after the processor's first build. `003-catalogues` done (2026-12-02): `/pile/{version}/catalogues/{file}`, the seven published catalogues as stored; 002's serving pieces moved to `src/shared/dataset/`; indudex.com's catalogues are in our order (only their `_about` header differs). Next: indudex-web runs `pnpm api:types` and specifies its `004-offer-pile`; then `004-offer-detail` here when the web asks for it.
 
 ## Decisions
 
@@ -14,6 +14,9 @@ Working memory of indudex-api. Rules for keeping it: see "Memory" in `AGENTS.md`
 - 2026-12-02 (owner): a repo of its own, Hono, as the scrapper's `AGENTS.md` foresaw. The published dataset's Zod schemas are **copied** from the scrapper with a check that both copies are equal (no shared package). The pile's files are served by version, cached for good, beside typed endpoints for the small parts. Why: the repos already copy what they share (the title rules), and versioned paths never mix two builds in a cache.
 
 ## Mistakes to avoid
+
+- Never format the schemas' copies (`src/shared/published/`, `src/shared/catalogues/`, in `.prettierignore`): the scrapper does not format its `src/shared/catalogues/` and the two repos' Prettier differ, so a formatted copy fails `pnpm schemas:check`.
+- A path parameter followed by text (`{name}.json`) is read by Hono as one parameter: use the whole file name.
 
 - `pnpm lint | tail` (any pipe) hides a failing check and lets a commit through: the pre-commit hook does not typecheck. Run the checks with `&&` and no pipe.
 - @hono/zod-openapi refuses `c.body` and a plain `Response` on a route declared as JSON: use `storedJson`.
