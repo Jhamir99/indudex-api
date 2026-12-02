@@ -1,0 +1,39 @@
+# Tasks: Published dataset
+
+Generated from `spec.md` and `plan.md`. Tasks are ordered by dependency and have a verifiable "Done when". Every task ends with `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:run && pnpm build` green (and `pnpm schemas:check` from T002 on).
+
+**Depends:** `001-service` (done).
+
+## Part A — The contract
+
+- [ ] **T001 — The word index's schemas, in the scrapper** · FR: FR-10 · Depends: —
+      Done when: indudex-scrapper's `src/shared/schemas/published/words.ts` declares `WordPieces`, `WordPairs`, `WordCountry` and `OffersBlock` strict and named with `.openapi()`; the publication validates every word file before writing it; tests accept the files `buildWordIndex` writes and refuse a malformed one; the scrapper's `CLAUDE.md` names the file; the scrapper's CI checks are green. One commit in the scrapper.
+- [ ] **T002 — The schemas' copy and its check** · FR: FR-4 · Depends: T001
+      Done when: `src/shared/published/{offer,dataset,words}.ts` are byte for byte the scrapper's; `compareFolders` is tested on temporary folders (equal, one file changed, one missing on each side); `pnpm schemas:check` (`SCRAPPER_DIR`, default `../indudex-scrapper`) passes against the scrapper and fails, naming the file, after a change to the copy; CI's second job checks out the scrapper and runs it.
+
+## Part B — Reading the dataset
+
+- [ ] **T003 — The test dataset** · FR: — · Depends: T002
+      Done when: `test-dataset.ts` writes the dataset of plan §8 into a temporary folder (two versions, the pointer, every kind of file, a `.partial` folder, `explain.txt.gz`, one deliberately invalid shard), its valid files built through the schemas.
+- [ ] **T004 — The folder and the pointer** · FR: FR-1, FR-2, FR-3 · Depends: T003
+      Done when: `DatasetFolder` and `pointer.ts` answer the current version, `none` and `broken`; a moved pointer is seen after 10 s of the test clock and not before; a broken pointer after a good one keeps the good one and logs once, naming `current.json`; a pointer naming a missing folder or a `.partial` is broken; files open only inside a version (`..`, absolute paths, a `.partial` refused); the invalid shard reads back byte for byte; nothing is written (the folder made read-only in the test).
+
+## Part C — The routes
+
+- [ ] **T005 — `createApp` and `/pile`** · FR: FR-5, FR-9 · Depends: T004
+      Done when: `src/app.ts` exports `createApp({ dataset, log, clock })` and `src/index.ts` builds it from `PUBLISHED_DIR` (default `published/`); the health, CORS and OpenAPI tests pass on it; `GET /pile` answers `{ version, index }` with the index's bytes as stored and `max-age=60`, 404 `not-published` with no pointer, 503 `dataset-unavailable` with a pointer never read well; the index is read once per version; `Pile` and `ApiError` are in `/openapi.json`. The note says how the byte answers were typed (`c.body` or a `Response`, plan §3).
+- [ ] **T006 — `/pile/status`** · FR: FR-6, FR-9 · Depends: T005
+      Done when: `GET /pile/status` answers the current version's `status.json` with `max-age=60`, 404 and 503 as `/pile`; it is not taken for a version; it is in `/openapi.json` with `PublishedStatus`.
+- [ ] **T007 — A version's files** · FR: FR-7, FR-9 · Depends: T005
+      Done when: the six routes of FR-7 answer each file of the current and of an older kept version with `immutable`, as stored; the patterns of plan §3 refuse `..`, `%2F`, upper-case, other extensions, `explain.txt.gz`, a `.partial` version, `status` as a version, a removed version and a missing file, each with 404 and `no-store`; `/openapi.json` names each route's parameters (with pattern and example) and schemas (`oneOf` the four word files for `words/{file}`).
+- [ ] **T008 — Compression** · FR: FR-8 · Depends: T007
+      Done when: `hono/compress` runs on every route; a shard asked with `Accept-Encoding: gzip` comes with `Content-Encoding: gzip` and the same JSON once decompressed, with `deflate` likewise, and plain without either; the shard is streamed, not read whole (checked by a shard larger than the stream's chunk).
+
+## Part D — Running it
+
+- [ ] **T009 — Request logs** · FR: FR-11 · Depends: T007
+      Done when: each request writes one JSON line `{ method, route, status, ms }`; a shard's request logs `/pile/:version/offers/:file` and not the file's name; an unmatched request logs `*`; no IP, query string or header appears (tests on the captured lines).
+- [ ] **T010 — Docker** · FR: FR-12 · Depends: T008
+      Done when: `docker-compose.yml` mounts `${PUBLISHED_DIR_HOST:-../indudex-scrapper/published}` read-only at `/data/published` with `PUBLISHED_DIR` set; `.env.example` names `PUBLISHED_DIR` and `PUBLISHED_DIR_HOST`; `docker compose up --build` with a real published version answers `/pile` and a shard (recorded here).
+- [ ] **T011 — Measures and close** · FR: all · Depends: T009, T010
+      Done when: with a real version, the largest shard's compressed answer time and the API's memory after one search's files are measured and recorded here (spec §5: under 300 ms); `CLAUDE.md` (routes, structure, commands, `PUBLISHED_DIR`, `SCRAPPER_DIR`), `README.md`, `MEMORY.md` and `features/README.md` (status done) are updated; indudex-web's `MEMORY.md` says `pnpm api:types` can run against `/pile`.

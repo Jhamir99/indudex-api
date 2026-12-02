@@ -5,7 +5,7 @@ Working memory of indudex-api. Rules for keeping it: see "Memory" in `AGENTS.md`
 ## Current state
 
 - Repo created on 2026-12-02 from the Hono starter moved out of indudex-scrapper (`001-service`, done): `/health`, `/openapi.json`, CORS, Dockerfile, `docker-compose.yml` with the web, CI. Same tooling as the scrapper.
-- No data served yet. Next: write the spec of `002-published-dataset` with `/spec`, then plan, tasks and build it; then indudex-web runs `pnpm api:types` and plans its `004-offer-pile`.
+- No data served yet. `002-published-dataset` spec drafted (2026-12-02: `/pile`, `/pile/{version}/…`, no validation of served files, compression in the API, `/pile/status` public). Plan and tasks drafted (11 tasks, T001 in the scrapper: the word index's schemas). Next: approve them, then build; then indudex-web runs `pnpm api:types` and plans its `004-offer-pile`.
 
 ## Decisions
 

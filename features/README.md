@@ -13,7 +13,7 @@ A feature starts when the ones before it are closed.
 | #   | Feature                                     | Status  | What it covers                                                                        |
 | --- | ------------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
 | 001 | [service](001-service/)                     | done    | Hono app, `/health`, `/openapi.json`, CORS, Docker, compose with the web, CI          |
-| 002 | [published-dataset](002-published-dataset/) | outline | Read `current.json`, the schemas' copy, the pile's files by version, index and status |
+| 002 | [published-dataset](002-published-dataset/) | planned | Read `current.json`, the schemas' copy, the pile's files by version, index and status |
 | 003 | [reference-data](003-reference-data/)       | outline | The published catalogues and the sources with their licences                          |
 | 004 | [offer-detail](004-offer-detail/)           | outline | One offer by its id, in the current version                                           |
 | 005 | [company-directory](005-company-directory/) | outline | The employers' directory and each company's card                                      |
