@@ -6,10 +6,12 @@ Generated from `spec.md` and `plan.md`. Tasks are ordered by dependency and have
 
 ## Part A — The contract
 
-- [ ] **T001 — The word index's schemas, in the scrapper** · FR: FR-10 · Depends: —
+- [x] **T001 — The word index's schemas, in the scrapper** · FR: FR-10 · Depends: —
       Done when: indudex-scrapper's `src/shared/schemas/published/words.ts` declares `WordPieces`, `WordPairs`, `WordCountry` and `OffersBlock` strict and named with `.openapi()`; the publication validates every word file before writing it; tests accept the files `buildWordIndex` writes and refuse a malformed one; the scrapper's `CLAUDE.md` names the file; the scrapper's CI checks are green. One commit in the scrapper.
-- [ ] **T002 — The schemas' copy and its check** · FR: FR-4 · Depends: T001
+      2026-12-02: done (indudex-scrapper 95916bf). `checkWordFile(path, content)` in `writing/word-index.ts` picks the schema by the file's name (a name the index never writes fails too) and the publication calls it before each word file; tested on the files `buildWordIndex` writes and on a malformed file of each kind. The scrapper's 2,299 tests pass.
+- [x] **T002 — The schemas' copy and its check** · FR: FR-4 · Depends: T001
       Done when: `src/shared/published/{offer,dataset,words}.ts` are byte for byte the scrapper's; `compareFolders` is tested on temporary folders (equal, one file changed, one missing on each side); `pnpm schemas:check` (`SCRAPPER_DIR`, default `../indudex-scrapper`) passes against the scrapper and fails, naming the file, after a change to the copy; CI's second job checks out the scrapper and runs it.
+      2026-12-02: done. `compareFolders` compares bytes and skips the scrapper's `*.test.ts`; `src/bin/schemas-check.ts` names each file and exits 1. The CI job `schemas` checks out `Jhamir99/indudex-scrapper`: it passes only once the scrapper's T001 commit is pushed.
 
 ## Part B — Reading the dataset
 

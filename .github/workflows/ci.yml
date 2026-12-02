@@ -23,3 +23,23 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test:run
       - run: pnpm build
+
+  schemas:
+    name: Schemas match the scrapper's
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The published dataset's schemas are copied from indudex-scrapper (AGENTS.md, "Contracts").
+      - uses: actions/checkout@v7
+        with:
+          repository: Jhamir99/indudex-scrapper
+          path: scrapper
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm schemas:check
+        env:
+          SCRAPPER_DIR: scrapper
