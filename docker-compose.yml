@@ -3,6 +3,9 @@
 #
 #   docker compose up --build
 #
+# The API serves indudex-scrapper's published dataset, by default the one in
+# ../indudex-scrapper/published; set PUBLISHED_DIR_HOST to use another folder.
+#
 # Override the public URLs for a real deployment, e.g. in a .env file next to
 # this one:
 #   WEB_ORIGIN=https://indudex.com
@@ -15,6 +18,11 @@ services:
       PORT: 4000
       # Origins allowed by CORS: where the frontend is served from.
       CORS_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      # The published dataset, mounted read-only: the API never writes to it.
+      PUBLISHED_DIR: /data/published
+    volumes:
+      # The processor's published/ (indudex-scrapper's PUBLISHED_DIR on the host).
+      - ${PUBLISHED_DIR_HOST:-../indudex-scrapper/published}:/data/published:ro
     ports:
       - "4000:4000"
     healthcheck:

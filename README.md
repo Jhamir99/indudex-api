@@ -9,7 +9,7 @@ It serves, read-only, the dataset that [indudex-scrapper](https://github.com/Jha
 
 This is part of a rewrite of [JustJans/indudex](https://github.com/JustJans/indudex), split into a scrapper, this API and a frontend.
 
-> Status: the service shell (`/health`, `/openapi.json`, CORS, Docker). The dataset is specified feature by feature in [`features/`](features/README.md).
+> Status: the service shell (`/health`, `/openapi.json`, CORS, Docker) and the published dataset (`/pile`, `/pile/status`, `/pile/{version}/…`). The rest is specified feature by feature in [`features/`](features/README.md).
 
 ## Running it
 
@@ -17,16 +17,17 @@ Requires Node 26 (see `.nvmrc`) and pnpm (`npm i -g pnpm`).
 
 ```bash
 pnpm install
-cp .env.example .env   # PORT, CORS_ORIGIN
+cp .env.example .env   # PORT, CORS_ORIGIN, PUBLISHED_DIR
 pnpm dev               # http://localhost:4000/health
 ```
 
-| Command                     | What it does                  |
-| --------------------------- | ----------------------------- |
-| `pnpm build` / `pnpm start` | Compile to `dist/` and run it |
-| `pnpm lint` / `pnpm format` | oxlint / Prettier             |
-| `pnpm typecheck`            | `tsc` over source and config  |
-| `pnpm test:run`             | Unit tests (Vitest)           |
+| Command                     | What it does                    |
+| --------------------------- | ------------------------------- |
+| `pnpm build` / `pnpm start` | Compile to `dist/` and run it   |
+| `pnpm lint` / `pnpm format` | oxlint / Prettier               |
+| `pnpm typecheck`            | `tsc` over source and config    |
+| `pnpm test:run`             | Unit tests (Vitest)             |
+| `pnpm schemas:check`        | Schemas equal to the scrapper's |
 
 A pre-commit hook lints and formats staged files, and CI runs all checks on every push and pull request.
 
