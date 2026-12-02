@@ -18,8 +18,10 @@ Generated from `spec.md` and `plan.md`. Tasks are ordered by dependency and have
 - [x] **T003 — The test dataset** · FR: — · Depends: T002
       Done when: `test-dataset.ts` writes the dataset of plan §8 into a temporary folder (two versions, the pointer, every kind of file, a `.partial` folder, `explain.txt.gz`, one deliberately invalid shard), its valid files built through the schemas.
       2026-12-02: done. `writeTestDataset({ pointer })` in a temporary folder; besides the pile's files each version holds `companies.json` and `catalogues/countries.json` (other features' files, not served here). `tsconfig.build.json` leaves `test-*.ts` out of `dist/`.
-- [ ] **T004 — The folder and the pointer** · FR: FR-1, FR-2, FR-3 · Depends: T003
+- [x] **T004 — The folder and the pointer** · FR: FR-1, FR-2, FR-3 · Depends: T003
       Done when: `DatasetFolder` and `pointer.ts` answer the current version, `none` and `broken`; a moved pointer is seen after 10 s of the test clock and not before; a broken pointer after a good one keeps the good one and logs once, naming `current.json`; a pointer naming a missing folder or a `.partial` is broken; files open only inside a version (`..`, absolute paths, a `.partial` refused); the invalid shard reads back byte for byte; nothing is written (the folder made read-only in the test).
+
+      2026-12-02: done. `pointer.ts` (`readPointer`: missing, good or broken with its problem; `VERSION_NAME`, `POINTER_CHECK_MS`) and `dataset-folder.ts` (`DatasetFolder`: `current()`, `readText`, `openFile`; `publishedDirectory`). Requests that ask at once share one read of the pointer. A pointer gone after a good one counts as broken (the processor never removes it), so the good version stays.
 
 ## Part C — The routes
 
