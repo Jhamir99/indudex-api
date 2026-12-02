@@ -5,9 +5,12 @@ import {
   type DatasetFolder,
   pileRoutes,
 } from "./features/published-dataset/index.js";
+import { requestLog } from "./shared/request-log.js";
 
 export interface AppDependencies {
   dataset: DatasetFolder;
+  // Where each request's line goes (FR-11); standard output by default.
+  log?: (line: string) => void;
 }
 
 const HealthSchema = z
@@ -30,8 +33,10 @@ const healthRoute = createRoute({
   },
 });
 
-export function createApp({ dataset }: AppDependencies) {
+export function createApp({ dataset, log }: AppDependencies) {
   const app = new OpenAPIHono();
+
+  app.use("*", requestLog(log));
 
   // The frontend calls the API from the browser (it downloads the pile's files directly).
   // CORS_ORIGIN is a comma-separated list of allowed frontend origins.

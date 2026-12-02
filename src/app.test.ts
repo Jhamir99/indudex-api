@@ -3,7 +3,10 @@ import { createApp } from "./app.js";
 import { DatasetFolder } from "./features/published-dataset/index.js";
 
 // No dataset: these routes do not read it.
-const app = createApp({ dataset: new DatasetFolder("/nonexistent/published") });
+const app = createApp({
+  dataset: new DatasetFolder("/nonexistent/published"),
+  log: () => {},
+});
 
 describe("GET /health", () => {
   it("reports that the API is up", async () => {

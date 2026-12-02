@@ -40,7 +40,7 @@ async function appOver(options: { pointer?: boolean } = {}) {
     log: () => {},
   });
   return {
-    app: createApp({ dataset: folder }),
+    app: createApp({ dataset: folder, log: () => {} }),
     files: dataset.files,
     folder: dataset.folder,
     reads,

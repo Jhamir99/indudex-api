@@ -41,8 +41,9 @@ Generated from `spec.md` and `plan.md`. Tasks are ordered by dependency and have
 
 ## Part D — Running it
 
-- [ ] **T009 — Request logs** · FR: FR-11 · Depends: T007
+- [x] **T009 — Request logs** · FR: FR-11 · Depends: T007
       Done when: each request writes one JSON line `{ method, route, status, ms }`; a shard's request logs `/pile/:version/offers/:file` and not the file's name; an unmatched request logs `*`; no IP, query string or header appears (tests on the captured lines).
+      2026-12-02: done. `src/shared/request-log.ts`, first of the app's middleware so its time covers the rest; the pattern is the last matched route whose method is not `ALL` (`matchedRoutes` from `hono/route`: after the handler, middleware shows as `ALL /*`), `*` when none answered. `createApp` takes `log` (standard output by default); the tests pass a silent one.
 - [ ] **T010 — Docker** · FR: FR-12 · Depends: T008
       Done when: `docker-compose.yml` mounts `${PUBLISHED_DIR_HOST:-../indudex-scrapper/published}` read-only at `/data/published` with `PUBLISHED_DIR` set; `.env.example` names `PUBLISHED_DIR` and `PUBLISHED_DIR_HOST`; `docker compose up --build` with a real published version answers `/pile` and a shard (recorded here).
 - [ ] **T011 — Measures and close** · FR: all · Depends: T009, T010
