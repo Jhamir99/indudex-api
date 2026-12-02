@@ -1,5 +1,5 @@
-import { createReadStream, type ReadStream } from "node:fs";
-import { readFile, stat } from "node:fs/promises";
+import type { ReadStream } from "node:fs";
+import { open, readFile, stat } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -118,20 +118,32 @@ export class DatasetFolder {
     }
   }
 
+  // A version on disk, whole: the pointer's or another the processor still keeps.
+  async hasVersion(version: string): Promise<boolean> {
+    if (!VERSION_NAME.test(version)) return false;
+    return stat(join(this.directory, version)).then(
+      (found) => found.isDirectory(),
+      () => false,
+    );
+  }
+
+  // Opened before it is measured, so a version the processor removes meanwhile is still read whole.
   async openFile(version: string, path: string): Promise<OpenedFile | null> {
     const target = this.pathOf(version, path);
     if (!target) return null;
+    let handle;
     try {
-      const found = await stat(target);
-      if (!found.isFile()) return null;
-      return {
-        stream: createReadStream(target, { flags: "r" }),
-        size: found.size,
-      };
+      handle = await open(target, "r");
     } catch (error) {
       if (NOT_THERE.has((error as NodeJS.ErrnoException).code ?? ""))
         return null;
       throw error;
     }
+    const found = await handle.stat();
+    if (!found.isFile()) {
+      await handle.close();
+      return null;
+    }
+    return { stream: handle.createReadStream(), size: found.size };
   }
 }

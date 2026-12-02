@@ -1,6 +1,10 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { Readable } from "node:stream";
 import type { Context } from "hono";
-import { PublishedIndex } from "../../shared/published/dataset.js";
+import {
+  PublishedIndex,
+  PublishedStatus,
+} from "../../shared/published/dataset.js";
 import {
   type ApiErrorCode,
   CACHE_CURRENT,
@@ -38,6 +42,27 @@ const pileRoute = createRoute({
   },
 });
 
+const statusRoute = createRoute({
+  method: "get",
+  path: "/pile/status",
+  summary: "How the current version was built",
+  description:
+    "What the processor found, why the rest was left out, the duplicates and the offers by country. Read by people, " +
+    "not by a search.",
+  responses: {
+    200: {
+      description: "The current version's status",
+      content: { "application/json": { schema: PublishedStatus } },
+    },
+    404: errorAnswer(
+      "No version published yet (`not-published`), or the version has no status (`no-such-file`)",
+    ),
+    503: errorAnswer(
+      "The pointer to the current version cannot be read and no version was read before (`dataset-unavailable`)",
+    ),
+  },
+});
+
 const failure = (c: Context, error: ApiErrorCode, status: 404 | 503) =>
   c.json({ error }, status, { "Cache-Control": CACHE_NONE });
 
@@ -61,6 +86,19 @@ export function pileRoutes(dataset: DatasetFolder) {
     return storedJson<z.infer<typeof Pile>>(
       `{"version":"${version}","index":${held.text}}`,
       { "Cache-Control": CACHE_CURRENT },
+    );
+  });
+
+  app.openapi(statusRoute, async (c) => {
+    const current = await dataset.current();
+    if (current.state === "none") return failure(c, "not-published", 404);
+    if (current.state === "broken")
+      return failure(c, "dataset-unavailable", 503);
+    const opened = await dataset.openFile(current.version, "status.json");
+    if (!opened) return failure(c, "no-such-file", 404);
+    return storedJson<z.infer<typeof PublishedStatus>>(
+      Readable.toWeb(opened.stream) as ReadableStream<Uint8Array>,
+      { "Cache-Control": CACHE_CURRENT, "Content-Length": String(opened.size) },
     );
   });
 

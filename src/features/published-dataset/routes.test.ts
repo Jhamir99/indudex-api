@@ -12,18 +12,19 @@ import {
   writeTestDataset,
 } from "./test-dataset.js";
 
-let dataset: TestDataset | undefined;
+const datasets: TestDataset[] = [];
 
 afterEach(async () => {
-  if (!dataset) return;
-  await chmod(dataset.folder, 0o755).catch(() => {});
-  await rm(dataset.folder, { recursive: true, force: true });
-  dataset = undefined;
+  for (const { folder } of datasets.splice(0)) {
+    await chmod(folder, 0o755).catch(() => {});
+    await rm(folder, { recursive: true, force: true });
+  }
 });
 
 // The app over a test dataset, its clock moved by hand, counting the files read whole.
 async function appOver(options: { pointer?: boolean } = {}) {
-  dataset = await writeTestDataset(options);
+  const dataset = await writeTestDataset(options);
+  datasets.push(dataset);
   let now = 0;
   const reads: string[] = [];
   class CountingFolder extends DatasetFolder {
@@ -91,6 +92,26 @@ describe("GET /pile (published dataset FR-5)", () => {
   });
 });
 
+describe("GET /pile/status (published dataset FR-6)", () => {
+  it("answers the current version's status as stored, for a minute", async () => {
+    const { app, files } = await appOver();
+    const response = await app.request("/pile/status");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(await response.text()).toBe(files[CURRENT]?.["status.json"]);
+  });
+
+  it("answers 404 before the first publication and 503 with a pointer never read well", async () => {
+    const before = await appOver({ pointer: false });
+    expect((await before.app.request("/pile/status")).status).toBe(404);
+    const broken = await appOver();
+    await writeFile(join(broken.folder, "current.json"), "{ cut");
+    const response = await broken.app.request("/pile/status");
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+});
+
 describe("the published dataset in /openapi.json (published dataset FR-9)", () => {
   it("describes /pile with its named answers", async () => {
     const { app } = await appOver();
@@ -103,6 +124,11 @@ describe("the published dataset in /openapi.json (published dataset FR-9)", () =
       $ref: "#/components/schemas/ApiError",
     });
     expect(Object.keys(pile.responses)).toEqual(["200", "404", "503"]);
+    expect(
+      spec.paths["/pile/status"].get.responses["200"].content[
+        "application/json"
+      ].schema,
+    ).toEqual({ $ref: "#/components/schemas/PublishedStatus" });
     expect(spec.components.schemas.Pile.properties.index).toEqual({
       $ref: "#/components/schemas/PublishedIndex",
     });
