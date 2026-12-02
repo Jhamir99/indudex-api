@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { app } from "./app.js";
+import { createApp } from "./app.js";
+import { DatasetFolder } from "./features/published-dataset/index.js";
+
+// No dataset: these routes do not read it.
+const app = createApp({ dataset: new DatasetFolder("/nonexistent/published") });
 
 describe("GET /health", () => {
   it("reports that the API is up", async () => {

@@ -25,8 +25,9 @@ Generated from `spec.md` and `plan.md`. Tasks are ordered by dependency and have
 
 ## Part C — The routes
 
-- [ ] **T005 — `createApp` and `/pile`** · FR: FR-5, FR-9 · Depends: T004
+- [x] **T005 — `createApp` and `/pile`** · FR: FR-5, FR-9 · Depends: T004
       Done when: `src/app.ts` exports `createApp({ dataset, log, clock })` and `src/index.ts` builds it from `PUBLISHED_DIR` (default `published/`); the health, CORS and OpenAPI tests pass on it; `GET /pile` answers `{ version, index }` with the index's bytes as stored and `max-age=60`, 404 `not-published` with no pointer, 503 `dataset-unavailable` with a pointer never read well; the index is read once per version; `Pile` and `ApiError` are in `/openapi.json`. The note says how the byte answers were typed (`c.body` or a `Response`, plan §3).
+      2026-12-02: done. Neither `c.body` nor a plain `Response` typechecks on a route declared as JSON (@hono/zod-openapi accepts only `c.json`'s typed answers, which would parse every shard): `storedJson` in `answers.ts` builds the `Response` from the stored bytes and casts it, once, to the route's JSON type, true because the processor validated the file (FR-3). The routes live in a sub-app (`pileRoutes`) mounted with `app.route`, whose OpenAPI definitions merge into `/openapi.json`. An index missing from a good version answers 503.
 - [ ] **T006 — `/pile/status`** · FR: FR-6, FR-9 · Depends: T005
       Done when: `GET /pile/status` answers the current version's `status.json` with `max-age=60`, 404 and 503 as `/pile`; it is not taken for a version; it is in `/openapi.json` with `PublishedStatus`.
 - [ ] **T007 — A version's files** · FR: FR-7, FR-9 · Depends: T005

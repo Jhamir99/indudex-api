@@ -1,15 +1,13 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
+import {
+  type DatasetFolder,
+  pileRoutes,
+} from "./features/published-dataset/index.js";
 
-export const app = new OpenAPIHono();
-
-// The frontend calls the API from the browser (it downloads shards directly).
-// CORS_ORIGIN is a comma-separated list of allowed frontend origins.
-const allowedOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:3000")
-  .split(",")
-  .map((origin) => origin.trim());
-
-app.use("*", cors({ origin: allowedOrigins, allowMethods: ["GET"] }));
+export interface AppDependencies {
+  dataset: DatasetFolder;
+}
 
 const HealthSchema = z
   .object({
@@ -31,15 +29,30 @@ const healthRoute = createRoute({
   },
 });
 
-app.openapi(healthRoute, (c) => {
-  return c.json({ status: "ok" } as const, 200);
-});
+export function createApp({ dataset }: AppDependencies) {
+  const app = new OpenAPIHono();
 
-// The contract the frontend generates its types and client from.
-app.doc31("/openapi.json", {
-  openapi: "3.1.0",
-  info: {
-    title: "Indudex API",
-    version: "0.1.0",
-  },
-});
+  // The frontend calls the API from the browser (it downloads the pile's files directly).
+  // CORS_ORIGIN is a comma-separated list of allowed frontend origins.
+  const allowedOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:3000")
+    .split(",")
+    .map((origin) => origin.trim());
+  app.use("*", cors({ origin: allowedOrigins, allowMethods: ["GET"] }));
+
+  app.openapi(healthRoute, (c) => {
+    return c.json({ status: "ok" } as const, 200);
+  });
+
+  app.route("/", pileRoutes(dataset));
+
+  // The contract the frontend generates its types and client from.
+  app.doc31("/openapi.json", {
+    openapi: "3.1.0",
+    info: {
+      title: "Indudex API",
+      version: "0.1.0",
+    },
+  });
+
+  return app;
+}
