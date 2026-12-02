@@ -45,4 +45,21 @@ describe("the schemas' check (published dataset FR-4)", () => {
       { file: "extra.ts", problem: "missing in the scrapper" },
     ]);
   });
+
+  it("compares only the files named, when given, and names one missing on either side", async () => {
+    await writeFile(join(original, "read-catalogue.ts"), "// other modules\n");
+    await writeFile(join(copy, "offer.ts"), "changed\n");
+    expect(await compareFolders(copy, original, ["dataset.ts"])).toEqual([]);
+    expect(await compareFolders(copy, original, ["offer.ts"])).toEqual([
+      { file: "offer.ts", problem: "differs" },
+    ]);
+    await rm(join(copy, "dataset.ts"));
+    expect(await compareFolders(copy, original, ["dataset.ts"])).toEqual([
+      { file: "dataset.ts", problem: "missing here" },
+    ]);
+    await writeFile(join(copy, "header.ts"), "export {};\n");
+    expect(await compareFolders(copy, original, ["header.ts"])).toEqual([
+      { file: "header.ts", problem: "missing in the scrapper" },
+    ]);
+  });
 });

@@ -14,12 +14,26 @@ const schemaFiles = async (folder: string): Promise<string[]> =>
     .filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts"))
     .toSorted();
 
+// `files`: only these names (a folder of the scrapper's that holds other modules too); else every schema file.
 export async function compareFolders(
   copyFolder: string,
   originalFolder: string,
+  files?: readonly string[],
 ): Promise<SchemaDifference[]> {
-  const copies = await schemaFiles(copyFolder);
-  const originals = await schemaFiles(originalFolder);
+  const [copiesHere, originalsThere] = await Promise.all([
+    schemaFiles(copyFolder),
+    schemaFiles(originalFolder),
+  ]);
+  const copies = files
+    ? copiesHere.filter((file) => files.includes(file))
+    : copiesHere;
+  const originals = files
+    ? originalsThere.filter((file) => files.includes(file))
+    : originalsThere;
+  if (files)
+    for (const file of files)
+      if (!copies.includes(file) && !originals.includes(file))
+        return [{ file, problem: "missing here" }];
   const differences: SchemaDifference[] = [];
   for (const file of originals) {
     if (!copies.includes(file)) {

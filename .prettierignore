@@ -1,2 +1,5 @@
 dist
 pnpm-lock.yaml
+# Copies of indudex-scrapper's schemas, kept byte for byte as it writes them (pnpm schemas:check).
+src/shared/published/
+src/shared/catalogues/
