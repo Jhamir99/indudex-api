@@ -1,6 +1,6 @@
 # Plan: Published dataset
 
-Implements `spec.md` (FR-1 to FR-12). Status: approved (2026-12-02). Reads what indudex-scrapper's `010-publication` writes (`src/shared/storage/published-dataset.ts` there is the writer's side: version names, `.partial`, `current.json`, three versions kept), and serves it as the legacy's web read it (`web/app/features/search/usePile.ts`, `app/lib/shards.ts`, `app/lib/word-index.ts`), under paths that name the version.
+Implements `spec.md` (FR-1 to FR-12). Status: done (2026-12-02). Reads what indudex-scrapper's `010-publication` writes (`src/shared/storage/published-dataset.ts` there is the writer's side: version names, `.partial`, `current.json`, three versions kept), and serves it as the legacy's web read it (`web/app/features/search/usePile.ts`, `app/lib/shards.ts`, `app/lib/word-index.ts`), under paths that name the version.
 
 ## 1. Layout
 

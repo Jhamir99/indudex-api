@@ -1,6 +1,6 @@
 # Spec: Published dataset
 
-Status: approved (2026-12-02). Requirements written from the outline with the owner's answers of 2026-12-02: the pile at `/pile` and each version's files under `/pile/{version}/…`; the API validates no file it serves (the processor validates each one when it writes it, and the schemas here describe the OpenAPI spec); the API compresses its answers itself; `status.json` is public, at `/pile/status`.
+Status: done (2026-12-02). Requirements written from the outline with the owner's answers of 2026-12-02: the pile at `/pile` and each version's files under `/pile/{version}/…`; the API validates no file it serves (the processor validates each one when it writes it, and the schemas here describe the OpenAPI spec); the API compresses its answers itself; `status.json` is public, at `/pile/status`.
 
 ## 1. Context and goal
 

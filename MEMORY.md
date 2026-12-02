@@ -5,9 +5,11 @@ Working memory of indudex-api. Rules for keeping it: see "Memory" in `AGENTS.md`
 ## Current state
 
 - Repo created on 2026-12-02 from the Hono starter moved out of indudex-scrapper (`001-service`, done): `/health`, `/openapi.json`, CORS, Dockerfile, `docker-compose.yml` with the web, CI. Same tooling as the scrapper.
-- `002-published-dataset` built (T001-T009, 2026-12-02): `/pile`, `/pile/status`, `/pile/{version}/…`, compressed, logged by route pattern; schemas copied from the scrapper and checked. Pending: T010's live Docker check and T011's measurement with a real version (none on the Mac: the scrapper is not deployed yet; synthetic 4 MB shard: 40 ms gzipped). Then indudex-web runs `pnpm api:types` and specifies its `004-offer-pile`.
+- `002-published-dataset` done (2026-12-02): `/pile`, `/pile/status`, `/pile/{version}/…`, compressed, logged by route pattern, Docker with the dataset read-only; measured on indudex.com's own files (a 4.26 MB shard gzipped in about 60 ms). The CI job `schemas` is red until indudex-scrapper's PR #5 (word index schemas) is merged. To measure again on the server after the processor's first build. Next: `003-reference-data` (catalogues, sources), which indudex-web's plate needs; indudex-web can already run `pnpm api:types`.
 
 ## Decisions
+
+- 2026-12-02 (owner): with no build of ours yet, measures use indudex.com's own published files (fetched politely, a few files): the legacy's shape is ours, but for `cc: ""` (ours writes `zz`).
 
 - 2026-12-02 (owner): a repo of its own, Hono, as the scrapper's `AGENTS.md` foresaw. The published dataset's Zod schemas are **copied** from the scrapper with a check that both copies are equal (no shared package). The pile's files are served by version, cached for good, beside typed endpoints for the small parts. Why: the repos already copy what they share (the title rules), and versioned paths never mix two builds in a cache.
 
