@@ -32,7 +32,7 @@ async function appOver(options: { leaveOut?: string[] } = {}) {
 }
 
 describe("a version's catalogues (catalogues FR-1)", () => {
-  it("are the processor's eight, in its order, the job titles last (CV titles FR-1)", () => {
+  it("are the processor's nine, in its order, the job titles last (CV titles FR-1, company directory FR-4)", () => {
     expect(CATALOGUE_FILES).toEqual(
       CATALOGUE_NAMES.map((name) => `${name}.json`),
     );
@@ -171,7 +171,7 @@ describe("a version written before the job titles (CV titles FR-2)", () => {
 });
 
 describe("the catalogues in /openapi.json (catalogues FR-4)", () => {
-  it("describe the route, its file names and the eight named schemas, and no internal catalogue", async () => {
+  it("describe the route, its file names and the nine named schemas, and no internal catalogue", async () => {
     const { app } = await appOver();
     const spec = await (await app.request("/openapi.json")).json();
     const route = spec.paths["/pile/{version}/catalogues/{file}"].get;
@@ -195,6 +195,7 @@ describe("the catalogues in /openapi.json (catalogues FR-4)", () => {
       "Degrees",
       "Seniority",
       "Vetoes",
+      "Activities",
       "FamilyTitles",
     ]);
     expect(
@@ -205,7 +206,6 @@ describe("the catalogues in /openapi.json (catalogues FR-4)", () => {
       $ref: "#/components/schemas/CatalogueHeader",
     });
     for (const internal of [
-      "Activities",
       "IscoTable",
       "NationalTitles",
       "ConfirmedTitles",

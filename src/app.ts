@@ -2,6 +2,7 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { compress } from "hono/compress";
 import { cors } from "hono/cors";
 import { catalogueRoutes } from "./features/catalogues/index.js";
+import { companyRoutes } from "./features/company-directory/index.js";
 import { pileRoutes } from "./features/published-dataset/index.js";
 import type { DatasetFolder } from "./shared/dataset/dataset-folder.js";
 import { requestLog } from "./shared/request-log.js";
@@ -52,6 +53,7 @@ export function createApp({ dataset, log }: AppDependencies) {
 
   app.route("/", pileRoutes(dataset));
   app.route("/", catalogueRoutes(dataset));
+  app.route("/", companyRoutes(dataset));
 
   // The contract the frontend generates its types and client from.
   app.doc31("/openapi.json", {

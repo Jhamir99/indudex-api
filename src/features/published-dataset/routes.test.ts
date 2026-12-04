@@ -171,13 +171,8 @@ describe("a version's files (published dataset FR-3, FR-7)", () => {
 
   it("serves no other file of a version: other features' files and the operator's report", async () => {
     const { app } = await appOver();
-    for (const path of [
-      "status.json",
-      "companies.json",
-      "explain.txt.gz",
-      "offers",
-      "",
-    ])
+    // companies.json is 005-company-directory's since 2026-12-04.
+    for (const path of ["status.json", "explain.txt.gz", "offers", ""])
       expect([
         path,
         (await app.request(`/pile/${CURRENT}/${path}`)).status,

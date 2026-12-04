@@ -4,14 +4,18 @@ import { dirname, join } from "node:path";
 import {
   CurrentVersion,
   PublishedIndex,
+  PublishedCompanies,
+  PublishedCompanyCards,
   PublishedPlaces,
   PublishedRegions,
+  RegisterCompanies,
   PublishedStatus,
   Today,
 } from "../published/dataset.js";
 import { type Offer, OffersPart } from "../published/offer.js";
 import {
   Countries,
+  Activities,
   Degrees,
   Families,
   FamilyTitles,
@@ -79,6 +83,7 @@ export const CATALOGUE_NAMES = [
   "degrees",
   "seniority",
   "vetoes",
+  "activities",
   "family-titles",
 ] as const;
 
@@ -124,6 +129,23 @@ function catalogueFiles(): Record<string, string> {
     vetoes: json(Vetoes, {
       about,
       vetoes: [{ id: "shifts", label: "No shifts", terms: ["shift"] }],
+    }),
+    activities: json(Activities, {
+      about,
+      nace: {
+        "28": {
+          label: "Machinery",
+          es: "Maquinaria",
+          ca: "Maquinària",
+          fr: "Machines",
+          nl: "Machines",
+          de: "Maschinenbau",
+          it: "Macchinari",
+          pl: "Maszyny",
+        },
+      },
+      nace21: {},
+      cnae: {},
     }),
     "family-titles": json(FamilyTitles, {
       about,
@@ -241,7 +263,32 @@ function versionFiles(version: string): Record<string, string> {
       provinces: {},
     }),
     "today.json": json(Today, { v: 1, offers: [], latest: {} }),
-    "companies.json": "{}",
+    // The company directory (005-company-directory): the directory, Norway's register, two card files.
+    "companies.json": json(PublishedCompanies, {
+      v: 2,
+      generated_at: at,
+      groups: { technicians: { en: "Technicians", es: "Técnicos" } },
+      companies: [["Acme", 1, "technicians", { ES511: 1 }, "Vic", "ES511"]],
+      local: { no: 1 },
+    }),
+    "companies/no.json": json(RegisterCompanies, {
+      v: 1,
+      companies: [
+        [
+          "Kongsberg Maritime",
+          "NO081",
+          "Kongsberg",
+          "https://www.kongsberg.com/",
+        ],
+      ],
+    }),
+    "cards/0.json": json(PublishedCompanyCards, {
+      v: 2,
+      cards: {
+        acme: { g: [["technicians", 1]], l: [["Vic", "es", 1]], ln: 1 },
+      },
+    }),
+    "cards/511.json": json(PublishedCompanyCards, { v: 2, cards: {} }),
     ...catalogueFiles(),
     "explain.txt.gz": "not served",
   };
