@@ -32,10 +32,11 @@ async function appOver(options: { leaveOut?: string[] } = {}) {
 }
 
 describe("a version's catalogues (catalogues FR-1)", () => {
-  it("are the processor's seven, in its order", () => {
+  it("are the processor's eight, in its order, the job titles last (CV titles FR-1)", () => {
     expect(CATALOGUE_FILES).toEqual(
       CATALOGUE_NAMES.map((name) => `${name}.json`),
     );
+    expect(CATALOGUE_FILES.at(-1)).toBe("family-titles.json");
   });
 
   it("answer each catalogue of the current and of an older version as stored, cached for good", async () => {
@@ -83,6 +84,34 @@ describe("a version's catalogues (catalogues FR-1)", () => {
     expect(gunzipSync(body).toString("utf8")).toBe(occupations);
   });
 
+  it("gzip the job titles, the largest catalogue (CV titles FR-1)", async () => {
+    const { app, folder } = await appOver();
+    const titles = JSON.stringify({
+      about: { sources: [{ licence: "ESCO" }] },
+      families: Object.fromEntries(
+        Array.from({ length: 50 }, (_, i) => [
+          String(3100 + i),
+          { labels: { en: ["technician", "engineer"] }, preferred: [] },
+        ]),
+      ),
+    });
+    await writeFile(
+      join(folder, CURRENT, "catalogues/family-titles.json"),
+      titles,
+    );
+    const response = await app.request(
+      `/pile/${CURRENT}/catalogues/family-titles.json`,
+      { headers: { "Accept-Encoding": "gzip" } },
+    );
+    expect(response.headers.get("Content-Encoding")).toBe("gzip");
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, max-age=31536000, immutable",
+    );
+    expect(
+      gunzipSync(Buffer.from(await response.arrayBuffer())).toString("utf8"),
+    ).toBe(titles);
+  });
+
   it("are logged by the route's pattern", async () => {
     const { app, lines } = await appOver();
     await app.request(`/pile/${CURRENT}/catalogues/countries.json`);
@@ -106,6 +135,8 @@ describe("what is not a catalogue (catalogues FR-2)", () => {
       [`/pile/${CURRENT}/catalogues/families`, "no-such-file"],
       [`/pile/${CURRENT}/catalogues/..%2Fcurrent.json`, "no-such-file"],
       [`/pile/${CURRENT}/catalogues/vetoes.json`, "no-such-file"],
+      [`/pile/${CURRENT}/catalogues/Family-titles.json`, "no-such-file"],
+      [`/pile/${CURRENT}/catalogues/family-titles.txt`, "no-such-file"],
       [`/pile/${OLDER}/catalogues/families.json`, "no-such-version"],
       [`/pile/notaversion/catalogues/families.json`, "no-such-version"],
     ] as const) {
@@ -120,8 +151,27 @@ describe("what is not a catalogue (catalogues FR-2)", () => {
   });
 });
 
+describe("a version written before the job titles (CV titles FR-2)", () => {
+  it("answers 404 no-such-file for them, and its other catalogues as before", async () => {
+    const { app } = await appOver({
+      leaveOut: ["catalogues/family-titles.json"],
+    });
+    const missing = await app.request(
+      `/pile/${CURRENT}/catalogues/family-titles.json`,
+    );
+    expect([
+      missing.status,
+      missing.headers.get("Cache-Control"),
+      await missing.json(),
+    ]).toEqual([404, "no-store", { error: "no-such-file" }]);
+    expect(
+      (await app.request(`/pile/${CURRENT}/catalogues/families.json`)).status,
+    ).toBe(200);
+  });
+});
+
 describe("the catalogues in /openapi.json (catalogues FR-4)", () => {
-  it("describe the route, its file names and the seven named schemas, and no internal catalogue", async () => {
+  it("describe the route, its file names and the eight named schemas, and no internal catalogue", async () => {
     const { app } = await appOver();
     const spec = await (await app.request("/openapi.json")).json();
     const route = spec.paths["/pile/{version}/catalogues/{file}"].get;
@@ -145,7 +195,12 @@ describe("the catalogues in /openapi.json (catalogues FR-4)", () => {
       "Degrees",
       "Seniority",
       "Vetoes",
+      "FamilyTitles",
     ]);
+    expect(
+      spec.components.schemas.FamilyTitles.properties.families
+        .additionalProperties,
+    ).toEqual({ $ref: "#/components/schemas/TitlesOfFamily" });
     expect(spec.components.schemas.Families.properties.about).toEqual({
       $ref: "#/components/schemas/CatalogueHeader",
     });

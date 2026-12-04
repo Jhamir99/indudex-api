@@ -3,6 +3,7 @@ import {
   Countries,
   Degrees,
   Families,
+  FamilyTitles,
   Languages,
   Occupations,
   Seniority,
@@ -16,8 +17,9 @@ import {
 } from "../../shared/dataset/parameters.js";
 import { versionFile } from "../../shared/dataset/version-file.js";
 
-// The catalogues each version holds (catalogues spec FR-1), in indudex-scrapper's order (PUBLISHED_CATALOGUES there):
-// the ones the web reads. The processor's other catalogues are never published.
+// The catalogues each version holds (catalogues spec FR-1), in indudex-scrapper's order (PUBLISHED_FILES there): the
+// seven copied from its files, then the job titles it builds for the web's CV reader (CV titles spec, 004). The
+// processor's other catalogues are never published.
 export const CATALOGUE_FILES = [
   "families.json",
   "occupations.json",
@@ -26,9 +28,11 @@ export const CATALOGUE_FILES = [
   "degrees.json",
   "seniority.json",
   "vetoes.json",
+  "family-titles.json",
 ] as const;
 
-/** A catalogue as published: its `about` header (sources and licences), then its entries in their fixed order. */
+/** A catalogue as published: its `about` header (sources and licences), then its entries (in their fixed order, but for
+ * the job titles, keyed by family id). */
 const Catalogue = z
   .union([
     Families,
@@ -38,6 +42,7 @@ const Catalogue = z
     Degrees,
     Seniority,
     Vetoes,
+    FamilyTitles,
   ])
   .openapi("Catalogue");
 
@@ -46,7 +51,7 @@ const CatalogueFileParameter = z.enum(CATALOGUE_FILES).openapi({
   param: { name: "file", in: "path" },
   example: "families.json",
   description:
-    "A catalogue: its entries' positions are what a profile code stores",
+    "A catalogue: the positional ones' order is what a profile code stores; family-titles.json is keyed by family id",
 });
 
 const catalogueRoute = createRoute({
@@ -54,7 +59,8 @@ const catalogueRoute = createRoute({
   path: "/pile/{version}/catalogues/{file}",
   summary: "A catalogue of a version",
   description:
-    "Families, occupations, countries, languages, degrees, seniority levels or vetoes, as the version was built " +
+    "Families, occupations, countries, languages, degrees, seniority levels, vetoes, or each family's job titles " +
+    "(for reading a CV in the browser), as the version was built " +
     "with them, the sources and their licences in `about`. Read with the offers of the same version.",
   request: {
     params: z.object({
