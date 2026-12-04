@@ -273,6 +273,24 @@ export const PublishedCompanyCards = z
   })
   .openapi("PublishedCompanyCards");
 
+/** An offer that left the pile in the last 60 days: what a similar search needs. */
+export const PublishedGoneOffer = z
+  .strictObject({
+    t: z.string().min(1),
+    f: z.array(z.string().regex(/^\d{4}$/)).min(1),
+    cc: PublishedCountry,
+  })
+  .openapi("PublishedGoneOffer");
+
+/** lookup/<n>.json: every offer filed by its id's FNV-1a modulo 4,096, and the gone ones, read by the offer's page. */
+export const PublishedOfferLookup = z
+  .strictObject({
+    v: z.literal(1),
+    offers: z.record(z.string(), Offer),
+    gone: z.record(z.string(), PublishedGoneOffer).optional(),
+  })
+  .openapi("PublishedOfferLookup");
+
 /** published/current.json: the version the API serves. */
 export const CurrentVersion = z
   .strictObject({

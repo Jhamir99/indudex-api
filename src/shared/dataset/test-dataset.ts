@@ -6,6 +6,7 @@ import {
   PublishedIndex,
   PublishedCompanies,
   PublishedCompanyCards,
+  PublishedOfferLookup,
   PublishedPlaces,
   PublishedRegions,
   RegisterCompanies,
@@ -289,6 +290,12 @@ function versionFiles(version: string): Record<string, string> {
       },
     }),
     "cards/511.json": json(PublishedCompanyCards, { v: 2, cards: {} }),
+    "lookup/0.json": json(PublishedOfferLookup, {
+      v: 1,
+      offers: {},
+      gone: { Ab3_x9Zq: { t: "Welder", f: ["7212"], cc: "fr" } },
+    }),
+    "lookup/4095.json": json(PublishedOfferLookup, { v: 1, offers: {} }),
     ...catalogueFiles(),
     "explain.txt.gz": "not served",
   };
