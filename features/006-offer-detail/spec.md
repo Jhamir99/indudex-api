@@ -1,6 +1,6 @@
 # Spec: Offer detail
 
-Status: in progress (2026-12-04). From the owner's answers of 2026-12-04: indudex-scrapper files each offer's published record by a hash of its id in 4,096 files (its `022-offer-lookup`), with the offers gone in the last 60 days; this API serves those files by version and number without reading them, as it serves the company cards (`005`); indudex-web works out the file from the id for its offer page.
+Status: done (2026-12-04). From the owner's answers of 2026-12-04: indudex-scrapper files each offer's published record by a hash of its id in 4,096 files (its `022-offer-lookup`), with the offers gone in the last 60 days; this API serves those files by version and number without reading them, as it serves the company cards (`005`); indudex-web works out the file from the id for its offer page.
 
 ## 1. Context and goal
 

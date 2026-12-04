@@ -1,6 +1,6 @@
 # Plan: Offer detail
 
-Implements `spec.md` (FR-1 to FR-3). Status: in progress (2026-12-04). As `005`'s cards route.
+Implements `spec.md` (FR-1 to FR-3). Status: done (2026-12-04). As `005`'s cards route.
 
 ```
 src/shared/published/dataset.ts          # copied from indudex-scrapper (PublishedOfferLookup, PublishedGoneOffer)

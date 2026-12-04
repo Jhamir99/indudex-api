@@ -74,6 +74,7 @@ src/
                       # notFoundOnBadParameters), test-dataset.ts
   features/catalogues/      # 003, 004 and 005: routes.ts (catalogueRoutes, CATALOGUE_FILES: nine, activities.json since 005, family-titles.json last)
   features/company-directory/  # 005: routes.ts (companyRoutes: companies.json, companies/<cc>.json, cards/<n>.json 0-511), file-names.ts
+  features/offer-detail/       # 006: routes.ts (offerRoutes: lookup/<n>.json 0-4095, the offers by id and the gone ones), file-names.ts
   shared/catalogues/  # the copy of indudex-scrapper's src/shared/catalogues/{schemas,header}.ts, byte for byte
   shared/schemas-check.ts   # compareFolders, for pnpm schemas:check
   shared/published/   # the copy of indudex-scrapper's src/shared/schemas/published/ (offer, dataset, words), byte for byte
