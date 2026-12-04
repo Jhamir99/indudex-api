@@ -10,6 +10,10 @@
 # this one:
 #   WEB_ORIGIN=https://indudex.com
 #   PUBLIC_API_URL=https://api.indudex.com
+# and give the web IndudexBot's key, which it publishes at
+# /.well-known/http-message-signatures-directory (indudex-scrapper's
+# BOT_SIGNING_KEY; without it that address answers 404):
+#   BOT_SIGNING_KEY=MC4CAQAwBQYDK2VwBCIE...
 
 services:
   api:
@@ -39,6 +43,12 @@ services:
         # The API URL as the *browser* sees it (baked into the bundle at build
         # time), not the internal Docker address.
         NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:4000}
+    environment:
+      # The API as the web's *server* reaches it (its sources page), inside the
+      # compose network; the browser keeps NEXT_PUBLIC_API_URL.
+      API_URL: http://api:4000
+      # Read at each request by the key directory's route; never in the bundle.
+      BOT_SIGNING_KEY: ${BOT_SIGNING_KEY:-}
     ports:
       - "3000:3000"
     depends_on:
