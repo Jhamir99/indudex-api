@@ -1,6 +1,6 @@
 # Spec: CV titles
 
-Status: approved (2026-12-04). Written for indudex-web's `007-cv-reader` (its FR-13), from indudex-scrapper's `019-cv-titles` (its PR #7: each version carries `catalogues/family-titles.json`, the catalogue version goes to 2), this repo's `003-catalogues`, and the owner's answer of 2026-12-04: a feature of its own, numbered 004, before the offer detail and the company directory (now 005 and 006).
+Status: done (2026-12-04). Written for indudex-web's `007-cv-reader` (its FR-13), from indudex-scrapper's `019-cv-titles` (its PR #7: each version carries `catalogues/family-titles.json`, the catalogue version goes to 2), this repo's `003-catalogues`, and the owner's answer of 2026-12-04: a feature of its own, numbered 004, before the offer detail and the company directory (now 005 and 006).
 
 ## 1. Context and goal
 

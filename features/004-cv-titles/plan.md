@@ -1,6 +1,6 @@
 # Plan: CV titles
 
-Implements `spec.md` (FR-1 to FR-4). Status: approved (2026-12-04). An eighth name on `003-catalogues`' route, the scrapper's new schemas copied, and the test dataset taught the new file. No new route, no new module.
+Implements `spec.md` (FR-1 to FR-4). Status: done (2026-12-04). An eighth name on `003-catalogues`' route, the scrapper's new schemas copied, and the test dataset taught the new file. No new route, no new module.
 
 ## 1. Constitution and spec check
 
