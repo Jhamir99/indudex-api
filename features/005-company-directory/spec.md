@@ -1,6 +1,6 @@
 # Spec: Company directory
 
-Status: approved (2026-12-04). Written from the outline, `002-published-dataset` (how a version's files are served), `003-catalogues` and `004-cv-titles` (the catalogues' route and the schemas' copy), indudex-scrapper's `008-companies` (the directory, the registers' companies and the cards it publishes: `companies.json`, `companies/<cc>.json`, `cards/<n>.json`, typed in `src/shared/schemas/published/dataset.ts`) and `020-published-activities` (its PR #8: `catalogues/activities.json` published, the catalogue version 3), for indudex-web's `010-company-directory`, and the owner's answers of 2026-12-04: numbered 005, before the offer detail (now 006); a company's card is served by its file, as the legacy web read it.
+Status: done (2026-12-04). Written from the outline, `002-published-dataset` (how a version's files are served), `003-catalogues` and `004-cv-titles` (the catalogues' route and the schemas' copy), indudex-scrapper's `008-companies` (the directory, the registers' companies and the cards it publishes: `companies.json`, `companies/<cc>.json`, `cards/<n>.json`, typed in `src/shared/schemas/published/dataset.ts`) and `020-published-activities` (its PR #8: `catalogues/activities.json` published, the catalogue version 3), for indudex-web's `010-company-directory`, and the owner's answers of 2026-12-04: numbered 005, before the offer detail (now 006); a company's card is served by its file, as the legacy web read it.
 
 ## 1. Context and goal
 

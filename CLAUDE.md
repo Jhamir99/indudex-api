@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-API of Indudex, created on 2026-12-02 from the Hono starter that `indudex-scrapper` carried since it was named `indudex-api` (`001-service`): `GET /health`, `GET /openapi.json`, CORS for the web's origins, Dockerfile and `docker-compose.yml` with the web. `002-published-dataset` serves indudex-scrapper's published dataset read-only (`/pile`, `/pile/status`, `/pile/{version}/…`), and `003-catalogues` each version's catalogues (`/pile/{version}/catalogues/{file}`: the seven positional ones, and since `004-cv-titles` `family-titles.json`, the job titles the web's CV reader reads, keyed by family id); features in `features/README.md`. Update this file as real architecture emerges.
+API of Indudex, created on 2026-12-02 from the Hono starter that `indudex-scrapper` carried since it was named `indudex-api` (`001-service`): `GET /health`, `GET /openapi.json`, CORS for the web's origins, Dockerfile and `docker-compose.yml` with the web. `002-published-dataset` serves indudex-scrapper's published dataset read-only (`/pile`, `/pile/status`, `/pile/{version}/…`), and `003-catalogues` each version's catalogues (`/pile/{version}/catalogues/{file}`: the seven positional ones, and since `004-cv-titles` `family-titles.json`, the job titles the web's CV reader reads, keyed by family id), and since `005-company-directory` `activities.json`; `005` also serves the web's Index: the directory, each country's register companies and the cards by file; features in `features/README.md`. Update this file as real architecture emerges.
 
 ## Core conventions
 
@@ -54,7 +54,7 @@ Tooling (the same as indudex-scrapper's):
 
 - Node 26, **TypeScript 7** (strict, ESM / `NodeNext`, `verbatimModuleSyntax`), `tsx` for development. `tsx` and Vitest strip types without checking them: run `pnpm typecheck`.
 - Hono 4 served by `@hono/node-server`.
-- Zod 4 + `@hono/zod-openapi` 1. Import `z` from `@hono/zod-openapi` (it adds `.openapi()`), not from `zod`. `src/app.ts` is an `OpenAPIHono` app: routes are `createRoute` + `app.openapi(...)`, schemas are named with `.openapi('Name')` so they land in `components.schemas`, and `app.doc31('/openapi.json', ...)` serves the spec. Current routes: `GET /health`, `GET /openapi.json`, `GET /pile`, `GET /pile/status`, `GET /pile/{version}/{index,places,regions,today}.json`, `GET /pile/{version}/offers/{file}`, `GET /pile/{version}/words/{file}`, `GET /pile/{version}/catalogues/{file}`. A parameter followed by text in a path (`{name}.json`) does not work: Hono reads it as one parameter named `name.json`; use the whole file name as the parameter. A published file is streamed as stored, never parsed: `storedJson` (`src/shared/dataset/answers.ts`) types its bytes as the route's JSON, because @hono/zod-openapi accepts only `c.json`'s typed answers (the one cast). A route's parameters that fail their pattern answer 404 through the sub-app's `defaultHook`.
+- Zod 4 + `@hono/zod-openapi` 1. Import `z` from `@hono/zod-openapi` (it adds `.openapi()`), not from `zod`. `src/app.ts` is an `OpenAPIHono` app: routes are `createRoute` + `app.openapi(...)`, schemas are named with `.openapi('Name')` so they land in `components.schemas`, and `app.doc31('/openapi.json', ...)` serves the spec. Current routes: `GET /health`, `GET /openapi.json`, `GET /pile`, `GET /pile/status`, `GET /pile/{version}/{index,places,regions,today}.json`, `GET /pile/{version}/offers/{file}`, `GET /pile/{version}/words/{file}`, `GET /pile/{version}/catalogues/{file}`, `GET /pile/{version}/companies.json`, `GET /pile/{version}/companies/{file}`, `GET /pile/{version}/cards/{file}`. A parameter followed by text in a path (`{name}.json`) does not work: Hono reads it as one parameter named `name.json`; use the whole file name as the parameter. A published file is streamed as stored, never parsed: `storedJson` (`src/shared/dataset/answers.ts`) types its bytes as the route's JSON, because @hono/zod-openapi accepts only `c.json`'s typed answers (the one cast). A route's parameters that fail their pattern answer 404 through the sub-app's `defaultHook`.
 - Vitest 5 (`vitest.config.ts`, Node environment).
 
 ## Intended structure
@@ -72,7 +72,8 @@ src/
                       # of the folder), pointer.ts (current.json, checked every 10 s), answers.ts (ApiError, cache rules,
                       # storedJson, failure), version-file.ts (versionFile, storedFile), parameters.ts (VersionParameter,
                       # notFoundOnBadParameters), test-dataset.ts
-  features/catalogues/      # 003 and 004: routes.ts (catalogueRoutes, CATALOGUE_FILES: eight, family-titles.json last)
+  features/catalogues/      # 003, 004 and 005: routes.ts (catalogueRoutes, CATALOGUE_FILES: nine, activities.json since 005, family-titles.json last)
+  features/company-directory/  # 005: routes.ts (companyRoutes: companies.json, companies/<cc>.json, cards/<n>.json 0-511), file-names.ts
   shared/catalogues/  # the copy of indudex-scrapper's src/shared/catalogues/{schemas,header}.ts, byte for byte
   shared/schemas-check.ts   # compareFolders, for pnpm schemas:check
   shared/published/   # the copy of indudex-scrapper's src/shared/schemas/published/ (offer, dataset, words), byte for byte

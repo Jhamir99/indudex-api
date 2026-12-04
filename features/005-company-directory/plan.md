@@ -1,6 +1,6 @@
 # Plan: Company directory
 
-Implements `spec.md` (FR-1 to FR-6). Status: approved (2026-12-04). Three routes of a new feature over `002`'s shared serving pieces (`src/shared/dataset/`), and one more name on `003`'s catalogue route, with the catalogues' schemas copied again.
+Implements `spec.md` (FR-1 to FR-6). Status: done (2026-12-04). Three routes of a new feature over `002`'s shared serving pieces (`src/shared/dataset/`), and one more name on `003`'s catalogue route, with the catalogues' schemas copied again.
 
 ## 1. Constitution and spec check
 
