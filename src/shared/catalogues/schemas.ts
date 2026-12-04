@@ -170,6 +170,23 @@ export const Vetoes = catalogueFile({
 }).openapi("Vetoes");
 export type Vetoes = z.output<typeof Vetoes>;
 
+// The job titles of each occupation family per language, and its names (019-cv-titles): built at
+// each publication from ESCO and the families (the gate's own list without the national indexes),
+// in the legacy's family-terms.json shape, for the web's CV reader. Keyed by family id, not by
+// position: it may change between versions without touching a profile code.
+const TitlesOfFamily = z
+  .strictObject({
+    labels: z.record(Name, Words),
+    // Folded as the gate compares titles (TITLES.clean).
+    preferred: Words,
+  })
+  .openapi("TitlesOfFamily");
+
+export const FamilyTitles = catalogueFile({
+  families: z.record(Name, TitlesOfFamily),
+}).openapi("FamilyTitles");
+export type FamilyTitles = z.output<typeof FamilyTitles>;
+
 // ---- Internal catalogues: read by the processor, never published (FR-6). ----
 
 const Labels = z.strictObject({

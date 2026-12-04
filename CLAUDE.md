@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-API of Indudex, created on 2026-12-02 from the Hono starter that `indudex-scrapper` carried since it was named `indudex-api` (`001-service`): `GET /health`, `GET /openapi.json`, CORS for the web's origins, Dockerfile and `docker-compose.yml` with the web. `002-published-dataset` serves indudex-scrapper's published dataset read-only (`/pile`, `/pile/status`, `/pile/{version}/…`), and `003-catalogues` each version's seven catalogues (`/pile/{version}/catalogues/{file}`); features in `features/README.md`. Update this file as real architecture emerges.
+API of Indudex, created on 2026-12-02 from the Hono starter that `indudex-scrapper` carried since it was named `indudex-api` (`001-service`): `GET /health`, `GET /openapi.json`, CORS for the web's origins, Dockerfile and `docker-compose.yml` with the web. `002-published-dataset` serves indudex-scrapper's published dataset read-only (`/pile`, `/pile/status`, `/pile/{version}/…`), and `003-catalogues` each version's catalogues (`/pile/{version}/catalogues/{file}`: the seven positional ones, and since `004-cv-titles` `family-titles.json`, the job titles the web's CV reader reads, keyed by family id); features in `features/README.md`. Update this file as real architecture emerges.
 
 ## Core conventions
 
@@ -72,7 +72,7 @@ src/
                       # of the folder), pointer.ts (current.json, checked every 10 s), answers.ts (ApiError, cache rules,
                       # storedJson, failure), version-file.ts (versionFile, storedFile), parameters.ts (VersionParameter,
                       # notFoundOnBadParameters), test-dataset.ts
-  features/catalogues/      # 003: routes.ts (catalogueRoutes, CATALOGUE_FILES)
+  features/catalogues/      # 003 and 004: routes.ts (catalogueRoutes, CATALOGUE_FILES: eight, family-titles.json last)
   shared/catalogues/  # the copy of indudex-scrapper's src/shared/catalogues/{schemas,header}.ts, byte for byte
   shared/schemas-check.ts   # compareFolders, for pnpm schemas:check
   shared/published/   # the copy of indudex-scrapper's src/shared/schemas/published/ (offer, dataset, words), byte for byte

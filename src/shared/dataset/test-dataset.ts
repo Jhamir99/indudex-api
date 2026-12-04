@@ -14,6 +14,7 @@ import {
   Countries,
   Degrees,
   Families,
+  FamilyTitles,
   Languages,
   Occupations,
   Seniority,
@@ -54,8 +55,8 @@ const offer: Offer = {
 const json = (schema: { parse(value: unknown): unknown }, value: unknown) =>
   JSON.stringify(schema.parse(value));
 
-// The seven catalogues the processor publishes in each version (catalogues spec), one entry each, with the header
-// that credits their sources.
+// The eight catalogues the processor publishes in each version (catalogues spec, CV titles spec), one entry each (two
+// families for the job titles), with the header that credits their sources.
 const about = {
   description: "A test catalogue.",
   sources: [
@@ -78,6 +79,7 @@ export const CATALOGUE_NAMES = [
   "degrees",
   "seniority",
   "vetoes",
+  "family-titles",
 ] as const;
 
 function catalogueFiles(): Record<string, string> {
@@ -122,6 +124,22 @@ function catalogueFiles(): Record<string, string> {
     vetoes: json(Vetoes, {
       about,
       vetoes: [{ id: "shifts", label: "No shifts", terms: ["shift"] }],
+    }),
+    "family-titles": json(FamilyTitles, {
+      about,
+      families: {
+        "3115": {
+          labels: {
+            en: ["mechanical engineering technician"],
+            es: ["técnico en ingeniería mecánica"],
+          },
+          preferred: ["mechanical engineering technician"],
+        },
+        "3113": {
+          labels: { en: ["electrical engineering technician"] },
+          preferred: [],
+        },
+      },
     }),
   } satisfies Record<(typeof CATALOGUE_NAMES)[number], string>;
   return Object.fromEntries(
