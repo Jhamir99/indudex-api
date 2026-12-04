@@ -1,6 +1,7 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   Countries,
+  Activities,
   Degrees,
   Families,
   FamilyTitles,
@@ -18,7 +19,7 @@ import {
 import { versionFile } from "../../shared/dataset/version-file.js";
 
 // The catalogues each version holds (catalogues spec FR-1), in indudex-scrapper's order (PUBLISHED_FILES there): the
-// seven copied from its files, then the job titles it builds for the web's CV reader (CV titles spec, 004). The
+// eight copied from its files (the registers' activities since 005-company-directory), then the job titles it builds for the web's CV reader (CV titles spec, 004). The
 // processor's other catalogues are never published.
 export const CATALOGUE_FILES = [
   "families.json",
@@ -28,6 +29,7 @@ export const CATALOGUE_FILES = [
   "degrees.json",
   "seniority.json",
   "vetoes.json",
+  "activities.json",
   "family-titles.json",
 ] as const;
 
@@ -42,6 +44,7 @@ const Catalogue = z
     Degrees,
     Seniority,
     Vetoes,
+    Activities,
     FamilyTitles,
   ])
   .openapi("Catalogue");

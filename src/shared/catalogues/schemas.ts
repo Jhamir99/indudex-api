@@ -207,7 +207,7 @@ export const Activities = catalogueFile({
   nace: z.record(z.string().regex(/^(?:[A-U]|\d{2,4})$/), Labels),
   nace21: z.record(z.string().regex(/^\d{4}$/), Labels),
   cnae: z.record(z.string().regex(/^\d{4}$/), Labels),
-});
+}).openapi("Activities");
 export type Activities = z.output<typeof Activities>;
 
 const TitlesByLanguage = z.record(LanguageCode, z.array(Name));

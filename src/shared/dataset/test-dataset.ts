@@ -12,6 +12,7 @@ import {
 import { type Offer, OffersPart } from "../published/offer.js";
 import {
   Countries,
+  Activities,
   Degrees,
   Families,
   FamilyTitles,
@@ -79,6 +80,7 @@ export const CATALOGUE_NAMES = [
   "degrees",
   "seniority",
   "vetoes",
+  "activities",
   "family-titles",
 ] as const;
 
@@ -124,6 +126,23 @@ function catalogueFiles(): Record<string, string> {
     vetoes: json(Vetoes, {
       about,
       vetoes: [{ id: "shifts", label: "No shifts", terms: ["shift"] }],
+    }),
+    activities: json(Activities, {
+      about,
+      nace: {
+        "28": {
+          label: "Machinery",
+          es: "Maquinaria",
+          ca: "Maquinària",
+          fr: "Machines",
+          nl: "Machines",
+          de: "Maschinenbau",
+          it: "Macchinari",
+          pl: "Maszyny",
+        },
+      },
+      nace21: {},
+      cnae: {},
     }),
     "family-titles": json(FamilyTitles, {
       about,
